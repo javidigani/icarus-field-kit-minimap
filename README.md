@@ -28,8 +28,9 @@ Windows PC, following the "Manual install" steps in its README.
    https://github.com/UE4SS-RE/RE-UE4SS/releases and extract dwmapi.dll and the ue4ss
    folder into Win64.
 3. Copy the IcarusMinimapBridge folder from the repository into Win64\ue4ss\Mods\, keeping
-   its enabled.txt file.
-4. Only add new files. Don't change, move or delete any existing game file, and don't
+   its enabled.txt file. If an older copy is there, copy over it and don't delete anything:
+   it can hold my settings and map images. Keep IcarusMinimapBridge_settings.txt in Mods too.
+4. Apart from replacing an older copy of this mod, only add new files. Don't change, move or delete any existing game file, and don't
    touch my save data.
 5. Before each step, tell me what you will download or copy and where, and wait for my OK.
    At the end, list every file you added so I can remove them later.
@@ -51,12 +52,18 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
    The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus and load into a prospect. The minimap appears top-left.
 
+### Updating
+
+Close Icarus and replace the mod's folder with the new one. Your choices are kept beside it, in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`.
+
+Copy the new folder over the old one instead of deleting it first if you added map images in `viewer\maps`, or if the old folder still has a `settings.txt` in it. The mod moves that file out the next time the game starts.
+
 ### Optional: second-screen browser viewer
 
 Run `IcarusMinimapBridge\viewer\start-viewer.cmd` while in game. It starts a tiny localhost-only
 web server and opens http://localhost:8765/. For terrain in the viewer, put full-map images in
-`viewer\maps\` (see the note there). To stop the mod writing `position.json`, set
-`WRITE_VIEWER_FILE = false` in `Scripts/main.lua`.
+`viewer\maps\` (see the note there). To stop the mod writing `position.json`, close
+the game and set `viewerFile=false` in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`.
 
 ## Controls
 
@@ -78,13 +85,13 @@ In the settings window, click a row or press its number:
 
 While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap.
 
-F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `settings.txt` in the `IcarusMinimapBridge` folder. Delete that file to go back to the defaults.
+F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`. Delete that file to go back to the defaults.
 
 If you used the separate `IcarusCompassDistances` mod before, remove it. This mod now does the same, and with both you get every distance twice.
 
 ## Uninstall
 
-Delete the `IcarusMinimapBridge` folder. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusMinimapBridge` folder, and `IcarusMinimapBridge_settings.txt` beside it. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
@@ -101,6 +108,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusMinimapBridg
 | `Scripts/infrastructure.lua` | Drill, generator, pump and beacon icons |
 | `Scripts/compass.lua`, `Scripts/compass_labels.lua` | Distances on the compass |
 | `Scripts/settings.lua`, `Scripts/window.lua` | Saved options and the settings window |
+| `Scripts/keep.lua` | Keeps the saved options outside the mod's folder |
 | `Scripts/fonts.lua` | Finds the game's own fonts for the settings window |
 | `Scripts/identity.lua` | Player and tame names and colours |
 | `viewer/` | Optional browser viewer |
@@ -117,7 +125,7 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **Infrastructure is read every 2 seconds.** Positions and on/off states of nearby machines are re-read on that timer, not per frame. Machines of the same kind that would overlap share one icon, and an icon fades when everything it stands for is stopped.
 - **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so no images are read from disk.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `WRITE_VIEWER_FILE = false` in `Scripts/main.lua` to stop the small file it writes 5 times a second.
+- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusMinimapBridge_settings.txt` to stop the small file it writes 5 times a second.
 
 ## License
 

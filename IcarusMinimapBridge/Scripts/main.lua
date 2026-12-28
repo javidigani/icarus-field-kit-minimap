@@ -5,8 +5,6 @@
 -- It only reads game state. It changes nothing in the game world.
 -- F8 opens the settings window (window.lua). F7 cycles the zoom.
 
--- Set to false to stop writing position.json (only the browser viewer needs it).
-local WRITE_VIEWER_FILE = true
 local VIEWER_INTERVAL_MS = 200
 
 local Overlay = require("overlay")
@@ -335,7 +333,7 @@ else
 end
 
 -- Browser viewer file, a few times a second.
-if WRITE_VIEWER_FILE then
+if Settings.get("viewerFile") then
     LoopInGameThreadWithDelay(VIEWER_INTERVAL_MS, function()
         local ok, info = pcall(gather)
         if ok and info then

@@ -1,9 +1,15 @@
--- IcarusMinimapBridge
+-- IcarusVanillaPlus_Minimap
 -- * Draws a minimap in the top-left corner of the game screen (overlay.lua).
 -- * Also writes your position to position.json for the optional browser viewer.
 -- * Shows distances on the game's compass (compass.lua).
 -- It only reads game state. It changes nothing in the game world.
 -- F8 opens the settings window (window.lua). F7 cycles the zoom.
+
+local Renamed = require("renamed")
+if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
+    print("[IcarusVanillaPlus_Minimap] " .. Renamed.MESSAGE .. "\n")
+    return
+end
 
 local VIEWER_INTERVAL_MS = 200
 
@@ -25,7 +31,7 @@ local TMP = OUT .. ".tmp"
 local seq = 0
 local lastError = nil
 
-local function log(msg) print("[IcarusMinimapBridge] " .. msg .. "\n") end
+local function log(msg) print("[IcarusVanillaPlus_Minimap] " .. msg .. "\n") end
 Overlay.log = log
 Identity.log = log
 Settings.log = log

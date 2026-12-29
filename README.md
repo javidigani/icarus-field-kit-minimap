@@ -13,12 +13,14 @@ A minimap mod for the Steam game **Icarus** that shows your position, teammates,
 
 It only reads game state. It does not change any game file or save data. It writes three files of its own, `settings.txt`, `fog.png` and `position.json`, in the mod's folder.
 
+Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs this mod and keeps it up to date. You can also install it on its own, as described below.
+
 ## Install with an AI agent
 
 If you use an AI coding agent that can work with files on your PC (for example Claude Code), paste this prompt into it:
 
 ```text
-Install the Icarus minimap mod from https://github.com/javidigani/icarus-minimap on this
+Install the Icarus minimap mod from https://github.com/javidigani/icarus-vanilla-plus-minimap on this
 Windows PC, following the "Manual install" steps in its README.
 
 1. Find my Icarus install through Steam (check every Steam library folder listed in
@@ -28,9 +30,11 @@ Windows PC, following the "Manual install" steps in its README.
    stable UE4SS v4.0.0 zip (UE4SS_v4.0.0.zip, not the zDEV one) from
    https://github.com/UE4SS-RE/RE-UE4SS/releases and extract dwmapi.dll and the ue4ss
    folder into Win64.
-3. Copy the IcarusMinimapBridge folder from the repository into Win64\ue4ss\Mods\, keeping
+3. Copy the IcarusVanillaPlus_Minimap folder from the repository into Win64\ue4ss\Mods\, keeping
    its enabled.txt file. If an older copy is there, copy over it and don't delete anything:
-   it can hold my settings and map images. Keep IcarusMinimapBridge_settings.txt in Mods too.
+   it can hold my settings and map images. Keep IcarusVanillaPlus_Minimap_settings.txt in Mods too.
+   If there is a folder called IcarusMinimapBridge, the mod's earlier name, rename it to
+   IcarusVanillaPlus_Minimap before copying, and remove its line from Mods\mods.txt if it has one.
 4. Apart from replacing an older copy of this mod, only add new files. Don't change, move or delete any existing game file, and don't
    touch my save data.
 5. Before each step, tell me what you will download or copy and where, and wait for my OK.
@@ -48,23 +52,25 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
 2. Extract `dwmapi.dll` and the `ue4ss` folder into
    `<Steam library>\steamapps\common\Icarus\Icarus\Binaries\Win64`.
    These are new files; no existing game file is changed.
-3. Copy the `IcarusMinimapBridge` folder from this repository into
-   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusMinimapBridge\Scripts\main.lua`.
+3. Copy the `IcarusVanillaPlus_Minimap` folder from this repository into
+   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_Minimap\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus and load into a prospect. The minimap appears top-left.
 
 ### Updating
 
-Close Icarus and replace the mod's folder with the new one. Your choices are kept beside it, in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`.
+Close Icarus and replace the mod's folder with the new one. Your choices are kept beside it, in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`.
 
 Copy the new folder over the old one instead of deleting it first if you added map images in `viewer\maps`, or if the old folder still has a `settings.txt` in it. The mod moves that file out the next time the game starts.
 
+The folder was called `IcarusMinimapBridge` before. If you have that one, close Icarus, rename it to `IcarusVanillaPlus_Minimap`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for `IcarusMinimapBridge`, delete that line. Files in `ue4ss\Mods` that start with `IcarusMinimapBridge_` are renamed by the mod. If both folders are there and turned on, only the old one runs.
+
 ### Optional: second-screen browser viewer
 
-Run `IcarusMinimapBridge\viewer\start-viewer.cmd` while in game. It starts a tiny localhost-only
+Run `IcarusVanillaPlus_Minimap\viewer\start-viewer.cmd` while in game. It starts a tiny localhost-only
 web server and opens http://localhost:8765/. For terrain in the viewer, put full-map images in
 `viewer\maps\` (see the note there). To stop the mod writing `position.json`, close
-the game and set `viewerFile=false` in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`.
+the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`.
 
 ## Controls
 
@@ -88,7 +94,7 @@ In the settings window, click a row or press its number:
 
 While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap.
 
-F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusMinimapBridge_settings.txt`. Delete that file to go back to the defaults.
+F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
 
 If you used the separate `IcarusCompassDistances` mod before, remove it. This mod now does the same, and with both you get every distance twice.
 
@@ -100,17 +106,18 @@ If the mod can't read what you have explored, the terrain stays dark. The browse
 
 ## Uninstall
 
-Delete the `IcarusMinimapBridge` folder, and `IcarusMinimapBridge_settings.txt` beside it. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusVanillaPlus_Minimap` folder, and `IcarusVanillaPlus_Minimap_settings.txt` beside it. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
-Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusMinimapBridge]`.
+Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_Minimap]`.
 
 ## Files
 
 | Path | What it does |
 | --- | --- |
 | `Scripts/main.lua` | Entry point: reads game state, key binds, viewer file |
+| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
 | `Scripts/overlay.lua` | Builds and draws the in-game minimap widget |
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
 | `Scripts/tracker.lua`, `Scripts/buildings.lua` | Building outlines |
@@ -137,7 +144,7 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **The fog is drawn in small steps.** Reading and drawing it takes a few milliseconds at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds.
 - **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so the only image read from disk is the fog, when it has changed.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusMinimapBridge_settings.txt` to stop the small file it writes 5 times a second.
+- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
 
 ## License
 

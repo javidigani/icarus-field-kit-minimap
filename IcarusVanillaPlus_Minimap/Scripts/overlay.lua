@@ -6,10 +6,12 @@ local MapData = require("mapdata")
 
 local Overlay = { log = function(_) end }
 
--- Layout, as fractions of the screen. The quest tracker starts about a quarter of the
--- way down the left edge, so the map sits above it.
-local LEFT_FRAC   = 0.012  -- gap from the left edge, fraction of screen width
-local TOP_FRAC    = 0.022  -- gap from the top edge, fraction of screen height
+-- Layout, as fractions of the screen height, because the game's HUD scales with it. The map
+-- sits between the level panel in the corner and the compass, below the line where the game
+-- shows what you got experience for.
+local COMPASS_FRAC = 0.25  -- from the middle of the screen to the map: half the compass and a gap
+local LEVEL_FRAC  = 0.29   -- right end of the level panel. On narrow screens the map stops here
+local TOP_FRAC    = 0.044  -- gap from the top edge
 local SIZE_FRAC   = 0.19   -- map size, fraction of screen height
 local FRAME_FRAC  = 0.02   -- frame thickness, fraction of the map size
 local MARKER_FRAC = 0.10   -- player marker size, fraction of the map size
@@ -172,11 +174,15 @@ local function buildTiles(c, u, mapName)
 end
 
 -- The infrastructure icons are at 2. The fog covers them and the outlines, not the players.
-local Z_BUILDINGS, Z_FOG, Z_TAME, Z_WAYPOINT, Z_PLAYER, Z_LABEL, Z_ME = 1, 3, 4, 5, 5, 6, 7
+-- The key reminder is above the fog and below everything that moves.
+local Z_BUILDINGS, Z_FOG, Z_KEYS, Z_TAME, Z_WAYPOINT, Z_PLAYER, Z_LABEL, Z_ME = 1, 3, 4, 5, 6, 6, 7, 8
 local FOG_COLOR = { R = 0.008, G = 0.009, B = 0.011, A = 1 }
 -- Building outlines: the bright green the game uses on its own map (Medevac icon).
 local OUTLINE_COLOR = { R = 0, G = 1, B = 0.133, A = 0.95 }   -- sRGB (0, 255, 102)
 local OUTLINE_FRAC = 0.004   -- line thickness, fraction of the map size
+-- The keys are bound in main.lua. The minimap is hidden with its checkbox in the settings.
+local KEYS_TEXT = "F8 settings / hide    F7 zoom"
+local KEYS_COLOR = { R = 0.73, G = 0.75, B = 0.52, A = 0.7 }   -- the cream of the game's panels, faint
 local TAME_COLOR = { 235, 235, 235 }  -- white, so animals never look like a player
 
 local function zorder(slot, z) pcall(function() slot:SetZOrder(z) end) end
@@ -338,17 +344,39 @@ local function distanceM(info, o)
     return math.floor(math.sqrt(dx * dx + dy * dy + dz * dz) / 100 + 0.5)
 end
 
+local function setLabelFont(mk, size, outline)
+    local fontSize = math.max(6, math.floor(size * LABEL_FRAC))
+    if mk.fontSize == fontSize then return end
+    mk.fontSize = fontSize
+    pcall(function()
+        mk.label:SetFont({ FontObject = mk.label.Font.FontObject, TypefaceFontName = FName("Regular"), Size = fontSize,
+            OutlineSettings = { OutlineSize = 1, OutlineColor = { R = 0, G = 0, B = 0, A = outline } } })
+    end)
+end
+
+-- A faint reminder of the mod's keys in the lower left corner of the map.
+local function layoutKeys(c, u, size)
+    local h = u.keys
+    if not h then
+        h = {}
+        u.keys = h
+        makeLabel(c, u, h)
+        if not h.label then return end
+        zorder(h.labelSlot, Z_KEYS)
+        h.labelSlot:SetAlignment({ X = 0, Y = 1 })
+        h.label:SetShadowColorAndOpacity({ R = 0, G = 0, B = 0, A = 0.5 })
+        h.label:SetColorAndOpacity({ SpecifiedColor = KEYS_COLOR, ColorUseRule = 0 })
+        h.label:SetText(FText(KEYS_TEXT))
+    end
+    if not h.label then return end
+    setLabelFont(h, size, 0.4)
+    local gap = math.max(2, math.floor(size * 0.015))
+    h.labelSlot:SetPosition({ X = gap, Y = size - gap })
+end
+
 local function updateLabel(mk, text, color, sx, sy, ms, size)
     local tb, ts = mk.label, mk.labelSlot
-    local fontSize = math.max(6, math.floor(size * LABEL_FRAC))
-    if mk.fontSize ~= fontSize then
-        mk.fontSize = fontSize
-        pcall(function()
-            local f = tb.Font
-            tb:SetFont({ FontObject = f.FontObject, TypefaceFontName = FName("Regular"), Size = fontSize,
-                OutlineSettings = { OutlineSize = 1, OutlineColor = { R = 0, G = 0, B = 0, A = 1 } } })
-        end)
-    end
+    setLabelFont(mk, size, 1)
     if mk.text ~= text then
         mk.text = text
         tb:SetText(FText(text))
@@ -430,12 +458,14 @@ function Overlay.update(info)
     local key = vw .. "x" .. vh
     if ui.layoutKey ~= key then
         ui.layoutKey = key
-        local left, top = math.floor(vw * LEFT_FRAC), math.floor(vh * TOP_FRAC)
+        local left = math.floor(math.max(vh * LEVEL_FRAC, vw / 2 - vh * COMPASS_FRAC - size - 2 * frame))
+        local top = math.floor(vh * TOP_FRAC)
         place(ui.frameSlot, left, top, size + 2 * frame, size + 2 * frame)
         place(ui.panelSlot, left + frame, top + frame, size, size)
         local ms = math.floor(size * MARKER_FRAC)
         place(ui.markerSlot, (size - ms) / 2, (size - ms) / 2, ms, ms)
         ui.markerSize = ms
+        layoutKeys(c, ui, size)
         ui.viewLeft, ui.viewTop = left + frame, top + frame
     end
     setVisible(ui, true)

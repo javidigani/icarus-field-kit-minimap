@@ -1,5 +1,5 @@
 -- IcarusVanillaPlus_Minimap
--- * Draws a minimap in the top-left corner of the game screen (overlay.lua).
+-- * Draws a minimap at the top of the game screen (overlay.lua).
 -- * Also writes your position to position.json for the optional browser viewer.
 -- * Shows distances on the game's compass (compass.lua).
 -- It only reads game state. It changes nothing in the game world.

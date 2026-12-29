@@ -34,7 +34,7 @@ local function color(r, g, b, a)
 end
 -- The amber, near-black and cream of the game's own panels.
 local AMBER, INK = color(252, 184, 38), color(20, 18, 14)
-local BACK, ROW, ROW_HOVER = color(20, 20, 20, 0.94), color(48, 48, 46), color(74, 74, 68)
+local BACK, ROW, ROW_HOVER = color(20, 20, 20), color(48, 48, 46), color(74, 74, 68)
 local CREAM, MUTED, DISABLED = color(222, 224, 190), color(150, 150, 130), color(92, 92, 84)
 
 local VIS_VISIBLE, VIS_HIDDEN, VIS_HIT_TEST_INVISIBLE = 0, 2, 3

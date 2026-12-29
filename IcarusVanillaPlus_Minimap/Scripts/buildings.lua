@@ -1,8 +1,7 @@
 -- Building outlines: the 2D footprint of every floor, ramp and stair piece near you, merged
 -- into one shape per building and turned into straight outline segments. That shows bridges
 -- and ramps you built out in the wild too.
--- Rebuilt only when pieces are added or removed, or when you travel far, never per
--- frame. Only plain numbers are kept between frames.
+-- Rebuilt only when pieces are added, or when you travel far, never per frame. Only plain numbers are kept between frames.
 
 local Tracker = require("tracker")
 
@@ -26,11 +25,11 @@ local function isOutlined(cls)
     end
     return false
 end
-Tracker.add("pieces", "/Script/Icarus.BuildingBase", "BuildingBase", isOutlined)
+local PIECE = "/Script/Icarus.BuildingBase"
+Tracker.watch(PIECE, isOutlined)
 
 local current = { version = 0, segs = {}, ox = 0, oy = 0 }
 local builtFor = { world = nil, x = nil, y = nil, ver = -1 }
-local seededWorld = nil
 local loggedSample = 0
 
 -- Half sizes of a rotated rectangle, from its axis-aligned bounds and its yaw.
@@ -125,10 +124,14 @@ local function outline(cells)
     return segs
 end
 
-local function rebuild(px, py)
+-- Returns false when the pieces could not be read right now.
+local function rebuild(context, px, py)
     local t0 = os.clock()
     local cells, n = {}, 0
-    Tracker.each("pieces", function(obj)
+    local className = Tracker.classNames()
+    local read = Tracker.each(context, PIECE, "BuildingBase", function(obj)
+        local okC, outlined = pcall(function() return isOutlined(className(obj)) end)
+        if not okC or not outlined then return end
         local okL, loc = pcall(function() return obj:K2_GetActorLocation() end)
         if not okL then return end
         local dx, dy = loc.X - px, loc.Y - py
@@ -136,6 +139,7 @@ local function rebuild(px, py)
         local ok, x, y, yaw, a, b, ex, ey = pcall(pieceRect, obj)
         if ok then rasterize(cells, x, y, yaw, a, b, ex, ey); n = n + 1 end
     end)
+    if not read then return false end
     local segs = outline(cells)
     if #segs > MAX_LINES then
         Buildings.log(string.format("building outlines: %d lines, drawing the first %d", #segs, MAX_LINES))
@@ -144,24 +148,18 @@ local function rebuild(px, py)
     current = { version = current.version + 1, segs = segs, ox = px, oy = py }
     Buildings.log(string.format("building outlines: %d pieces -> %d lines in %.0f ms",
         n, #segs, (os.clock() - t0) * 1000))
+    return true
 end
 
 -- Returns the outline data for the current position: { version, segs, ox, oy }.
-function Buildings.get(world, px, py)
-    if world ~= seededWorld then
-        seededWorld = world
-        Tracker.clear("pieces")
-        local ok, err = pcall(Tracker.seed, "pieces")
-        if not ok then Buildings.log("building: seed scan failed: " .. tostring(err)) end
-        builtFor.world = nil
-    end
-    local ver = Tracker.version("pieces")
+-- world: its address. context: any object in it.
+function Buildings.get(world, context, px, py)
+    local ver = Tracker.version(PIECE)
     local moved = builtFor.x == nil or math.abs(px - builtFor.x) > MOVE_REBUILD or math.abs(py - builtFor.y) > MOVE_REBUILD
-    local changed = ver ~= builtFor.ver and os.time() - Tracker.changedAt("pieces") >= SETTLE_SECONDS
-    if builtFor.world ~= world or moved or changed then
+    local changed = ver ~= builtFor.ver and os.time() - Tracker.changedAt(PIECE) >= SETTLE_SECONDS
+    if builtFor.world ~= world then current = { version = current.version + 1, segs = {}, ox = px, oy = py } end
+    if (builtFor.world ~= world or moved or changed) and rebuild(context, px, py) then
         builtFor = { world = world, x = px, y = py, ver = ver }
-        rebuild(px, py)
-        builtFor.ver = Tracker.version("pieces")  -- each() may have dropped deleted pieces
     end
     return current
 end

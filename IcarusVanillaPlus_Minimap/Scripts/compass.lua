@@ -76,16 +76,18 @@ local function updateIcon(icon, me, from)
     end
 end
 
-local function label(pc)
+-- The game's compass, or nil.
+local function compassOf(pc)
+    -- Only the in-prospect controller has the game HUD (not the main menu's).
+    if not pc:IsA("/Script/Icarus.IcarusPlayerControllerSurvival") then return nil end
+    local hud = pc.UserInterface
+    local compass = valid(hud) and hud.UMG_IcarusCompassWidget
+    return valid(compass) and compass or nil
+end
+
+local function label(pc, compass)
     local pawn = pc.Pawn
     if not valid(pawn) then return end
-    -- Only the in-prospect controller has the game HUD (not the main menu's).
-    if not pc:IsA("/Script/Icarus.IcarusPlayerControllerSurvival") then return end
-    local hud = pc.UserInterface
-    if not valid(hud) then return end
-    local compass = hud.UMG_IcarusCompassWidget
-    if not valid(compass) then return end
-
     frame = frame + 1
     if frame % DISTANCE_FRAMES == 0 then texts = {} end
     local me, from = pawn:GetAddress(), pawn:K2_GetActorLocation()
@@ -97,15 +99,29 @@ local function label(pc)
     end)
 end
 
+-- The panels of the compass that can hold icons, and so labels. Empty when it is gone.
+local function panelsOf(compass)
+    local panels = {}
+    for _, name in ipairs({ "CompassOverlay", "CompassContainer" }) do
+        local panel = compass and compass[name]
+        if valid(panel) then panels[#panels + 1] = panel end
+    end
+    return panels
+end
+
+local shown = false   -- labels may be on the compass
+
 -- Call every frame. pc: the local player controller, or nil. Labels that aren't shown
 -- again are removed, so passing enabled = false clears the compass.
 function Compass.update(pc, enabled)
-    if enabled and pc then
-        local ok, err = pcall(label, pc)
-        if not ok then logOnce("update" .. tostring(err), "update failed: " .. tostring(err)) end
-    end
-    local ok, err = pcall(Labels.sweep)
-    if not ok then logOnce("sweep" .. tostring(err), "clean-up failed: " .. tostring(err)) end
+    if not enabled and not shown then return end
+    local ok, err = pcall(function()
+        local compass = pc and compassOf(pc)
+        if compass and enabled then label(pc, compass) end
+        Labels.sweep(panelsOf(compass))
+        shown = enabled
+    end)
+    if not ok then logOnce("update" .. tostring(err), "update failed: " .. tostring(err)) end
 end
 
 return Compass

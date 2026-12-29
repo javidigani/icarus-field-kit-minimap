@@ -62,12 +62,11 @@ local function newName(base)
     return FName(string.format("IcarusMinimap_%s_%d", base, nameCounter))
 end
 
+-- Loads first and looks it up afterwards, because looking up a missing object takes 25 to
+-- 50 ms. Loading something that is already loaded is quick.
 local function loadTexture(path)
+    pcall(LoadAsset, path)
     local tex = StaticFindObject(path)
-    if not valid(tex) then
-        pcall(LoadAsset, path)
-        tex = StaticFindObject(path)
-    end
     return valid(tex) and tex or nil
 end
 
@@ -147,20 +146,14 @@ local function buildTiles(c, u, mapName)
     for key, path in pairs(m.tiles) do
         local x, y = key:match("^(%d+),(%d+)$")
         x, y = tonumber(x), tonumber(y)
-        local tex = loadTexture(path)
-        if tex then
-            local img, slot = addImage(c, u.tree, u.panel, "Tile")
-            img:SetBrushFromTexture(tex, false)
-            img:SetRenderTransformPivot({ X = 0.5, Y = 0.5 })
-            img:SetRenderTransformAngle(90)
-            img:SetVisibility(VIS_COLLAPSED)
-            u.tiles[#u.tiles + 1] = {
-                img = img, slot = slot,
-                wx = m.minX + x * w, wy = m.minY + (m.n - 1 - y) * w, w = w, shown = false,
-            }
-        else
-            warnOnce("tex" .. path, "could not load map tile " .. path)
-        end
+        local img, slot = addImage(c, u.tree, u.panel, "Tile")
+        img:SetRenderTransformPivot({ X = 0.5, Y = 0.5 })
+        img:SetRenderTransformAngle(90)
+        img:SetVisibility(VIS_COLLAPSED)
+        u.tiles[#u.tiles + 1] = {
+            img = img, slot = slot, path = path,
+            wx = m.minX + x * w, wy = m.minY + (m.n - 1 - y) * w, w = w, shown = false,
+        }
     end
 
     -- Markers go on top of the tiles.
@@ -474,12 +467,20 @@ function Overlay.update(info)
     -- World units (cm) to widget units. North-up: +X right, +Y down, as in the game map.
     local k = size / (info.zoom * 100)
     local half = size / 2
+    local mayLoad = true   -- one picture a frame, only when it comes into view
     for _, t in ipairs(ui.tiles) do
         local sx = (t.wx - info.x) * k + half
         local sy = (t.wy - info.y) * k + half
         local sw = t.w * k
         local inView = sx < size and sy < size and sx + sw > 0 and sy + sw > 0
-        if inView then
+        if inView and t.path and mayLoad then
+            mayLoad = false
+            local tex = loadTexture(t.path)
+            if tex then t.img:SetBrushFromTexture(tex, false); t.ready = true
+            else warnOnce("tex" .. t.path, "could not load map tile " .. t.path) end
+            t.path = nil
+        end
+        if inView and t.ready then
             place(t.slot, sx, sy, sw + 1, sw + 1) -- +1 hides seams between tiles
             if not t.shown then t.img:SetVisibility(VIS_HIT_TEST_INVISIBLE); t.shown = true end
         elseif t.shown then

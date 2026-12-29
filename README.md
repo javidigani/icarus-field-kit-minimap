@@ -134,7 +134,8 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
 | `Scripts/overlay.lua` | Builds and draws the in-game minimap widget |
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
-| `Scripts/tracker.lua`, `Scripts/buildings.lua` | Building outlines |
+| `Scripts/buildings.lua` | Building outlines |
+| `Scripts/tracker.lua` | Asks the game for the animals, machines and pieces to show |
 | `Scripts/infrastructure.lua` | Drill, generator, pump and beacon icons |
 | `Scripts/compass.lua`, `Scripts/compass_labels.lua` | Distances on the compass |
 | `Scripts/settings.lua`, `Scripts/window.lua` | Saved options and the settings window |
@@ -152,11 +153,11 @@ Tested with Icarus 3.1.1 and UE4SS v4.0.0.
 Icarus can lag on its own, so this mod is built to stay out of the way:
 
 - **Client-side only.** It runs on your PC and sends nothing to the server or other players. It can't add server lag or network traffic, and a dedicated server needs nothing installed.
-- **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod does one scan per map load to find existing buildings and tames. After that the game tells it when new ones appear, and it looks them up by name.
-- **Building outlines are cached.** They are only recalculated when floors, ramps or stairs are placed or removed (after building pauses for 2 seconds) or when you move 200 m. Never per frame.
+- **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod asks the game for the living actors of the few classes it needs, which the game keeps sorted. If that ever stops working, it falls back to a scan every few seconds and says so in the log.
+- **Building outlines are cached.** They are only recalculated when floors, ramps or stairs are placed (after building pauses for 2 seconds) or when you move 200 m. Never per frame. A piece you remove leaves the map the next time they are recalculated.
 - **Infrastructure is read every 2 seconds.** Positions and on/off states of nearby machines are re-read on that timer, not per frame. Machines of the same kind that would overlap share one icon, and an icon fades when everything it stands for is stopped.
 - **The fog is drawn in small steps.** Reading and drawing it takes a few milliseconds at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds.
-- **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so the only image read from disk is the fog, when it has changed.
+- **Light per-frame work.** Each frame it reads your position and moves a few widgets. Animals and waypoints are read ten times a second. The map uses the game's own textures and loads each one when it first comes into view, one per frame. The only other image read from disk is the fog, when it has changed.
 - **Read-only.** It never changes game state or save data.
 - **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
 

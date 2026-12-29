@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Minimap simulation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600&family=Saira:wght@300;400;600&display=swap">
+<style>
+:root{--ground:#43351f;--shade:#574527}
+:root{color-scheme:dark;--amber:#fcb826;--sage:#a4b388;--ink:#dee0be;--mute:#a9a992;--back:#141414;--row:#30302e;--line:#5a5c4e;--red:#ee543a;--green:#78c85a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:300 17px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:26px max(16px,2vw) 44px}
+h1,h2,h3,.bar,.btn{font-family:Oxanium,Saira,system-ui,sans-serif}
+h1{font-size:36px;line-height:1.05;margin:0 0 8px;font-weight:600;color:#fff}
+header p{margin:0 0 20px;max-width:68ch}
+a{color:var(--amber)}b,strong{font-weight:600}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;background:var(--row);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600}
+.btn:hover{background:#4a4a44}.btn:disabled{opacity:.45;cursor:default}
+.btn.go,.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{background:var(--amber);color:#14120e;font-weight:600;padding:5px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.panel{background:var(--back);border:1px solid #40403e;padding:16px}
+.panel h2{margin:0 0 10px;font-size:19px;font-weight:600;color:#fff}
+.rules{margin-top:22px;background:var(--back);padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.rules h2{margin:0 0 3px;font-size:18px;font-weight:600;color:#fff}.rules p{margin:0}
+.note{margin:0;background:var(--shade);padding:12px 20px;font-size:15px}
+input[type=range],input[type=checkbox]{accent-color:var(--amber)}
+input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}
+input[type=text],textarea{background:var(--row);border:1px solid var(--line);padding:8px 10px;font-size:16px;border-radius:0}
+@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}h1{font-size:31px}}
+#scene{position:relative;aspect-ratio:16/9;min-height:440px;width:100%;overflow:hidden;background:#d6a77a;touch-action:manipulation}
+#scene canvas{position:absolute}
+#view{inset:0;width:100%;height:100%}
+#mini{left:1.2%;top:2.2%;width:min(44%,300px);aspect-ratio:1;border:6px solid #1d2127cc;height:auto}
+#set{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,520px);background:#141414f0;font-size:17px}
+#set .bar{padding:8px 14px}#set .bar span+span{font-size:14px}
+#set .list{padding:12px 14px;display:grid;gap:5px}
+#set button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:5px 12px;background:var(--row);border:0;text-align:left;color:var(--mute)}
+#set button:hover:not(:disabled){background:#4a4a44}
+#set button[aria-pressed=true]{color:var(--ink)}#set button:disabled{color:#5c5c54;cursor:default}
+#set i{width:20px;height:20px;border:2px solid #96967f;background:#14120e;padding:3px;flex:none}
+#set button[aria-pressed=true] i::before{content:"";display:block;height:100%;background:var(--amber)}#set button:disabled i{border-color:#5c5c54}#set button:disabled[aria-pressed=true] i::before{background:#5c5c54}
+#set span.t{flex:1}#set .z{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:12px}#set .z button{width:auto;flex:none;gap:8px}#set .z .t{min-width:110px}
+#set p{margin:4px 12px 0;font-size:14px;color:var(--mute)}
+#menu{position:absolute;inset:0;background:#0009;display:grid;place-items:center;font:600 26px Oxanium,sans-serif}
+[hidden]{display:none!important}
+.under{margin-top:12px;justify-content:space-between}
+.walk .btn{user-select:none;-webkit-user-select:none;touch-action:none}
+@media(max-width:640px){#scene{aspect-ratio:auto;height:480px}#set{font-size:16px}#set .list{padding:8px}}
+</style></head><body><main>
+<header><h1>Minimap simulation</h1>
+<p>Walk with the arrow keys or W, A and D. The map stays north-up and follows you, and the compass shows how far your friend and your waypoint are.</p></header>
+<div id="scene" tabindex="0" role="application" aria-label="Game view. Arrow keys walk and turn."><canvas id="view"></canvas><canvas id="mini"></canvas><div id="menu" hidden>Game menu</div>
+<div id="set" role="dialog" aria-label="Minimap settings" hidden></div></div>
+<div class="tools under"><div class="tools walk"><button class="btn" data-w="left">Turn left</button><button class="btn go" data-w="up">Walk</button><button class="btn" data-w="right">Turn right</button></div>
+<div class="tools"><button class="btn" id="f7">F7: zoom</button><button class="btn" id="f8">F8: settings</button><button class="btn" id="esc" aria-pressed="false">Game menu</button></div></div>
+<section class="rules">
+<div><h2>What the map shows</h2><p>You and your friends in your in-game colours, your tames as white arrows, buildings as green outlines, and small icons for drills, generators, pumps and beacons. An icon is faint while the machine is stopped.</p></div>
+<div><h2>Unexplored land stays dark</h2><p>The map has the game's fog of war. Walk far enough in one direction to reach it, or zoom out to 1200 m to see its edge.</p></div>
+<div><h2>Out of range</h2><p>A friend or waypoint beyond the edge sits on the border with its distance. The compass shows the same distances, also with the map turned off.</p></div>
+<div><h2>Out of the way</h2><p>The map hides while a game menu is open. Your choices in the settings window are remembered between games.</p></div>
+</section>
+<p class="note">The settings, sizes of the map's icons, zoom steps, colours and fog follow the mod's own code. The land, people and base are made up, the scene and icons are not game art, the map is drawn larger than in the game, and you walk much faster. Code: <a href="https://github.com/javidigani/icarus-minimap">javidigani/icarus-minimap</a></p>
+</main>
+<script>{
+// A made-up landscape, drawn from noise. No game map is used.
+const mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+function noise(seed){const p=new Float32Array(65536);let s=seed>>>0;for(let i=0;i<65536;i++){s=Math.imul(s^s>>>15,1|s);s=s+Math.imul(s^s>>>7,61|s)^s;p[i]=((s^s>>>14)>>>0)/4294967296;s=s+0x6D2B79F5|0}
+ return (x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),g=(i,j)=>p[(j&255)<<8|(i&255)];return mix(mix(g(i,j),g(i+1,j),a),mix(g(i,j+1),g(i+1,j+1),a),b)}}
+// px: picture size. metres: width of the land. Returns the picture and the height at a place.
+function terrain(px,metres,seed,island){
+ const n=noise(seed),f=(x,y,o)=>{let v=0,a=.5,s=1;for(let k=0;k<o;k++){v+=a*n(x*s+k*17,y*s+k*31);a*=.5;s*=2.03}return v};
+ const at=(x,y)=>{const u=x/900,v=y/900,ridge=1-Math.abs(2*f(u+9,v+4,5)-1);let h=.55*f(u*.8,v*.8,5)+.5*smooth(.72,1,ridge);
+  if(island){const d=Math.hypot(x/metres-.5,y/metres-.5)*2+.35*(f(u*.6+50,v*.6,3)-.5);h-=smooth(.72,1.02,d)*.6}return h};
+ const H=new Float32Array(px*px),k=metres/px;for(let j=0;j<px;j++)for(let i=0;i<px;i++)H[j*px+i]=at(i*k,j*k);
+ const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),im=g.createImageData(px,px),D=im.data;
+ const GRASS=[104,110,50],DRY=[142,112,58],ROCK=[122,118,112],DARK=[66,64,64],SNOW=[222,232,240],SAND=[205,146,84],LAKE=[36,72,132],SEA=[30,38,48];
+ for(let j=0;j<px;j++)for(let i=0;i<px;i++){const q=j*px+i,h=H[q],x=i*k,y=j*k;
+  const dx=H[q+(i<px-1?1:0)]-H[q-(i?1:0)],dy=H[Math.min(px*px-1,q+(j<px-1?px:0))]-H[q-(j?px:0)],slope=Math.hypot(dx,dy)*px/1024*(metres>4000?1:3);
+  const biome=f(x/2600+3,y/2600+8,2)/.75,cold=smooth(.62,.7,biome),hot=smooth(.4,.33,biome),patch=smooth(.45,.6,f(x/160,y/160,3));
+  let col=[0,1,2].map(m=>mix(GRASS[m],DRY[m],patch*.6));col=col.map((v,m)=>mix(mix(v,SAND[m],hot),SNOW[m],cold));
+  const r=smooth(.46,.56,h);col=col.map((v,m)=>mix(v,mix(ROCK[m],DARK[m],patch),r*(1-cold*.45)));
+  const w=smooth(.205,.19,h);const lit=1+Math.max(-.5,Math.min(.5,(dx+dy)*-(px/metres)*(metres>4000?150:46)))*(1-w),grain=.94+.12*n(i*1.7,j*1.7);
+  const sea=island&&Math.hypot(x/metres-.5,y/metres-.5)>.36?SEA:LAKE;
+  for(let m=0;m<3;m++)D[q*4+m]=mix(col[m],sea[m],w)*lit*grain;D[q*4+3]=255}
+ g.putImageData(im,0,0);return {canvas:c,height:at,water:(x,y)=>at(x,y)<.2}}
+// How dark the fog is at a distance, in tiles, from the nearest explored tile. From fog.lua.
+const CURVE=[[2.25,0],[2.75,.12],[3.25,.5],[3.75,.77],[4.25,.93],[4.75,1]],TILE=100.8;
+function dark(d){if(d<=CURVE[0][0])return 0;for(let i=1;i<CURVE.length;i++){const a=CURVE[i-1],b=CURVE[i];if(d<b[0])return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])}return 1}
+// The fog as a picture that only ever clears. walk(x, y) marks the tile you stand on.
+function fog(metres,px){const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),im=g.createImageData(px,px),k=metres/px/TILE,seen=new Set,R=CURVE[5][0];
+ for(let i=0;i<px*px;i++){im.data[i*4]=22;im.data[i*4+1]=24;im.data[i*4+2]=28;im.data[i*4+3]=255}
+ let dirty=true;
+ return {seen,canvas(){if(dirty){g.putImageData(im,0,0);dirty=false}return c},
+  walk(x,y){const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),key=tx+','+ty;if(seen.has(key))return false;seen.add(key);dirty=true;const cx=tx+.5,cy=ty+.5;
+   for(let j=Math.max(0,Math.floor((cy-R)/k));j<Math.min(px,(cy+R)/k);j++)for(let i=Math.max(0,Math.floor((cx-R)/k));i<Math.min(px,(cx+R)/k);i++){const a=255*dark(Math.hypot((i+.5)*k-cx,(j+.5)*k-cy)),q=(j*px+i)*4+3;if(a<im.data[q])im.data[q]=a}return true},
+  at(x,y){let b=1;const u=x/TILE,v=y/TILE;for(const s of seen){const [i,j]=s.split(',');b=Math.min(b,dark(Math.hypot(+i+.5-u,+j+.5-v)))}return b}}}
+const $=id=>document.getElementById(id),M=3024,ZOOMS=[300,600,1200],BASE={x:1560,y:1500};
+const land=terrain(1200,M,23,false),veil=fog(M,240);
+for(let a=0;a<7;a++)for(let r=0;r<=5;r++)veil.walk(BASE.x+Math.cos(a*.5-.4)*r*90,BASE.y+Math.sin(a*.5-.4)*r*90);
+const S={minimap:true,playerNames:false,animalNames:false,infrastructure:true,zoom:600,compass:true};
+const me={x:1500,y:1580,yaw:-48,c:'#0084fd'},friend={x:BASE.x+365,y:BASE.y+25,yaw:140,c:'#42d363',name:'Robin'},point={x:BASE.x+560,y:BASE.y-690,c:me.c,name:'You'};
+const tames=[{x:12,y:34,yaw:30,name:'Biscuit'},{x:26,y:40,yaw:200,name:'Clover'},{x:18,y:52,yaw:-70,name:'Moss'}].map(t=>({...t,x:t.x+BASE.x,y:t.y+BASE.y}));
+const walls=[[[0,0],[26,0],[26,14],[12,14],[12,22],[0,22]],[[34,4],[44,4],[44,14],[34,14]],[[4,30],[40,30],[40,58],[4,58]]].map(p=>p.map(([x,y])=>[x+BASE.x,y+BASE.y]));
+const KIND={drill:'#ff9f40',generator:'#ffe14d',pump:'#5cbeff',beacon:'#f082ff'};
+const infra=[['drill',150,40],['drill',168,52],['drill',-120,-150,true],['generator',50,-14],['generator',58,-8],['pump',-110,-30],['beacon',300,-210],['beacon',-230,120]].map(([kind,x,y,stopped])=>({kind,x:x+BASE.x,y:y+BASE.y,stopped:!!stopped}));
+const rnd=noise(5),trees=[];for(let i=0;i<150;i++)for(let j=0;j<150;j++){const x=(i+rnd(i*3.3,j*7.1))*M/150,y=(j+rnd(i*5.7+90,j*2.9))*M/150,h=land.height(x,y);if(h>.22&&h<.5&&rnd(i*1.9+40,j*1.7)>.6&&Math.hypot(x-BASE.x-20,y-BASE.y-25)>55)trees.push({x,y,h:9+rnd(i*9.1,j*4.3)*8,d:0})}
+const rad=Math.PI/180,wrap=a=>((a+540)%360+360)%360-180,dist=o=>Math.hypot(o.x-me.x,o.y-me.y),far=m=>m<999.5?Math.round(m)+' m':(m/1000).toFixed(1)+' km';
+let menu=false,open=false,dirty=true;const held=new Set;
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);return [g,w,h]}
+// ---- The view ----
+function pine(g,x,y,h,shade){const w=h*.42;g.fillStyle=`rgb(${mix(46,190,shade)},${mix(38,150,shade)},${mix(30,116,shade)})`;g.fillRect(x-h*.025,y-h*.16,h*.05,h*.16);
+ for(const [a,b,c] of[[.1,.5,1],[.34,.74,.76],[.58,1,.5]]){g.fillStyle=`rgb(${mix(58,192,shade)},${mix(74,158,shade)},${mix(44,118,shade)})`;g.beginPath();g.moveTo(x-w*c/2,y-h*a);g.lineTo(x,y-h*b);g.lineTo(x+w*c/2,y-h*a);g.fill();
+  g.fillStyle=`rgb(${mix(116,206,shade)},${mix(112,166,shade)},${mix(56,120,shade)})`;g.beginPath();g.moveTo(x+w*c/2,y-h*a);g.lineTo(x,y-h*b);g.lineTo(x+w*c*.12,y-h*a);g.fill()}}
+function view(){const [g,w,h]=fit($('view')),hz=h*.5,F=w*.62;
+ let s=g.createLinearGradient(0,0,0,hz);s.addColorStop(0,'#6f8fa8');s.addColorStop(1,'#f3c793');g.fillStyle=s;g.fillRect(0,0,w,hz+2);
+ const sun=w/2+Math.tan(Math.max(-1.3,Math.min(1.3,wrap(-20-me.yaw)*rad)))*F;g.fillStyle='#fff0c9';g.beginPath();g.arc(sun,hz-h*.17,h*.05,0,7);g.fill();
+ for(const [n,amp,base,col,snow] of[[3,.27,.02,'#b59a94',1],[5,.17,.01,'#987a68',0],[9,.09,.0,'#7a6446',0]]){g.fillStyle=col;g.beginPath();g.moveTo(0,hz+2);
+  for(let x=0;x<=w;x+=3){const a=(me.yaw*rad+Math.atan((x-w/2)/F)+20*Math.PI)/(2*Math.PI)*n*4,k=Math.floor(a),u=a-k,m=n*4,r=i=>rnd((i%m)*3.17+n,n*7.7),e=mix(r(k),r(k+1),u*u*(3-2*u))+.12*Math.abs(((a*3.1)%1)-.5);g.lineTo(x,hz-h*(base+amp*e))}
+  g.lineTo(w,hz+2);g.fill()}
+ s=g.createLinearGradient(0,hz,0,h);s.addColorStop(0,'#a88a55');s.addColorStop(.3,'#7f7340');s.addColorStop(1,'#4d4a2a');g.fillStyle=s;g.fillRect(0,hz,w,h-hz);
+ const EYE=2.6,items=[];const put=(o,kind)=>{const d=dist(o);if(d<3||d>420)return;const a=wrap(Math.atan2(o.y-me.y,o.x-me.x)/rad-me.yaw);if(Math.abs(a)>62)return;const z=d*Math.cos(a*rad);items.push({o,kind,z,x:w/2+Math.tan(a*rad)*F,k:F/z})};
+ for(const t of trees)if(Math.abs(t.x-me.x)<420&&Math.abs(t.y-me.y)<420)put(t,'tree');
+ for(const b of[{x:13,y:11,s:1.3},{x:39,y:9,s:.8}])put({x:b.x+BASE.x,y:b.y+BASE.y,s:b.s},'hut');for(const t of tames)put(t,'tame');for(const i of infra)put(i,i.kind);put(friend,'friend');
+ // Tufts of grass at fixed places, so walking is felt underfoot.
+ g.fillStyle='#8f8347';for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){const gx=(Math.floor(me.x/5)+i),gy=(Math.floor(me.y/5)+j),o={x:(gx+rnd(gx*1.3,gy*2.1))*5,y:(gy+rnd(gx*2.7,gy*1.1))*5},d=dist(o);if(d<2.5)continue;const a=wrap(Math.atan2(o.y-me.y,o.x-me.x)/rad-me.yaw);if(Math.abs(a)>55)continue;const k=F/(d*Math.cos(a*rad)),x=w/2+Math.tan(a*rad)*F,y=hz+EYE*k,q=Math.min(.5*k,14+k*.12);g.beginPath();g.moveTo(x-q*.5,y);g.lineTo(x-q*.7,y-q);g.lineTo(x-q*.1,y-q*.3);g.lineTo(x,y-q*1.4);g.lineTo(x+q*.2,y-q*.3);g.lineTo(x+q*.7,y-q*.9);g.lineTo(x+q*.5,y);g.fill()}
+ for(const {o,kind,z,x,k} of items.sort((a,b)=>b.z-a.z)){const y=hz+EYE*k,sh=Math.min(.75,z/420);
+  if(kind==='tree')pine(g,x,y,o.h*k,sh);
+  else if(kind==='hut'){const u=k*o.s;g.fillStyle='#7a4f2e';g.fillRect(x-8*u,y-6*u,16*u,6*u);g.fillStyle='#9c6a3e';g.fillRect(x-8*u,y-6*u,9*u,6*u);g.strokeStyle='#5c3a22';g.lineWidth=Math.max(.5,.12*u);for(let i=1;i<6;i++){g.beginPath();g.moveTo(x-8*u,y-i*u);g.lineTo(x+8*u,y-i*u);g.stroke()}g.fillStyle='#4a3223';g.beginPath();g.moveTo(x-9.5*u,y-5.6*u);g.lineTo(x-1*u,y-11*u);g.lineTo(x+9.5*u,y-5.6*u);g.fill();g.fillStyle='#ffcf70';g.fillRect(x-5.5*u,y-4.2*u,2.2*u,2*u);g.fillStyle='#38261a';g.fillRect(x-1.6*u,y-4.4*u,2.2*u,4.4*u)}
+  else if(kind==='tame'){g.fillStyle='#d9c3a0';g.beginPath();g.ellipse(x,y-1.7*k,1.6*k,.8*k,0,0,7);g.fill();g.fillRect(x-1.3*k,y-1.5*k,.35*k,1.5*k);g.fillRect(x+.9*k,y-1.5*k,.35*k,1.5*k);g.beginPath();g.ellipse(x-1.8*k,y-2.7*k,.75*k,.45*k,.5,0,7);g.fill()}
+  else if(kind==='friend'){g.fillStyle='#e6e0d0';g.fillRect(x-.45*k,y-2.2*k,.9*k,1.3*k);g.fillRect(x-.4*k,y-k,.3*k,k);g.fillRect(x+.1*k,y-k,.3*k,k);g.fillStyle=o.c;g.beginPath();g.arc(x,y-2.7*k,.5*k,0,7);g.fill()}
+  else{const c=KIND[kind],q=kind==='drill'?7:kind==='beacon'?8:3;g.fillStyle='#3c3a36';if(kind==='generator'||kind==='pump')g.fillRect(x-1.8*k,y-q*k*.8,3.6*k,q*k*.8);else{g.beginPath();g.moveTo(x-1.6*k,y);g.lineTo(x-.25*k,y-q*k);g.lineTo(x+.25*k,y-q*k);g.lineTo(x+1.6*k,y);g.lineTo(x+1.1*k,y);g.lineTo(x,y-q*k*.8);g.lineTo(x-1.1*k,y);g.fill()}g.fillStyle=o.stopped?'#77736a':c;g.beginPath();g.arc(x,y-q*k*.9,.55*k,0,7);g.fill()}}
+ compass(g,w)}
+function pin(g,x,y,s,c){g.fillStyle=c;g.strokeStyle='#0b0d10';g.lineWidth=1;g.beginPath();g.arc(x,y-s*.14,s*.3,Math.PI*.85,Math.PI*.15);g.lineTo(x,y+s*.46);g.closePath();g.fill();g.stroke();g.fillStyle='#0b0d10';g.beginPath();g.arc(x,y-s*.14,s*.11,0,7);g.fill()}
+function arrow(g,x,y,s,yaw,c){g.save();g.translate(x,y);g.rotate(yaw*rad);g.scale(s/32,s/32);g.fillStyle=c;g.strokeStyle='#0b0d10';g.lineWidth=2;g.beginPath();g.moveTo(14,0);g.lineTo(-12,-11);g.lineTo(-6,0);g.lineTo(-12,11);g.closePath();g.fill();g.stroke();g.restore()}
+function label(g,t,x,y,c,size,al='center'){g.font=`600 ${size}px Saira,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#000d';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+function compass(g,w){const small=w<700,cx=small?w*.74:w/2,half=small?w*.22:Math.min(230,w*.2),y=26,P=half/62;
+ g.strokeStyle='#e8ead0';g.lineWidth=1;g.beginPath();g.moveTo(cx-half-10,y+12);g.lineTo(cx-half,y+20);g.lineTo(cx-6,y+20);g.lineTo(cx,y+15);g.lineTo(cx+6,y+20);g.lineTo(cx+half,y+20);g.lineTo(cx+half+10,y+12);g.stroke();
+ for(let a=0;a<360;a+=15){const d=wrap(a-90-me.yaw);if(Math.abs(d)>60)continue;const x=cx+d*P,n={0:'N',90:'E',180:'S',270:'W'}[a];g.globalAlpha=1-Math.max(0,Math.abs(d)-45)/20;if(n){g.font='400 23px Oxanium,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.shadowColor='#000a';g.shadowBlur=4;g.fillText(n,x,y+1);g.shadowBlur=0}else{g.fillStyle='#e8ead0';g.fillRect(x-1,y-5,2,10)}g.globalAlpha=1}
+ for(const o of[friend,point]){const d=wrap(Math.atan2(o.y-me.y,o.x-me.x)/rad-me.yaw);if(Math.abs(d)>60)continue;const x=cx+d*P;if(o===point)pin(g,x,y,24,o.c);else{g.fillStyle=o.c;g.strokeStyle='#0b0d10';g.beginPath();g.arc(x,y-4,5,0,7);g.fill();g.stroke();g.beginPath();g.arc(x,y+12,9,Math.PI,0);g.closePath();g.fill();g.stroke()}
+  if(S.compass)label(g,far(dist(o)),x,y+31,'#fff',14)}}
+// ---- The minimap, with the sizes of overlay.lua and infrastructure.lua ----
+const ICON={drill:'M8 2h8v5h-2l-1 13-1 2-1-2L10 7H8Z',generator:'M13 1L5 13h5l-2 10 10-14h-6Z',pump:'M12 2q8 9 8 13a8 7 0 0 1-16 0q0-4 8-13Z',beacon:'M11 9h2l3 13H8ZM12 2a3 3 0 1 1-.01 0ZM4 1q-3 5 0 9l2-1q-2-3 0-7ZM20 1q3 5 0 9l-2-1q2-3 0-7Z'};
+function group(items,reach){const out=[];for(const it of items){const q=out.find(v=>v.kind===it.kind&&Math.hypot(it.x-v.x0,it.y-v.y0)<reach);if(q){q.n++;q.sx+=it.x;q.sy+=it.y;q.stopped=q.stopped&&it.stopped}else out.push({kind:it.kind,x0:it.x,y0:it.y,sx:it.x,sy:it.y,n:1,stopped:it.stopped})}return out}
+function mini(){const c=$('mini');c.hidden=!S.minimap||menu;if(c.hidden)return;const [g,z]=fit(c),k=z/S.zoom,X=x=>(x-me.x)*k+z/2,Y=y=>(y-me.y)*k+z/2;
+ g.fillStyle='#16181c';g.fillRect(0,0,z,z);g.imageSmoothingQuality='high';g.drawImage(land.canvas,X(0),Y(0),M*k,M*k);
+ g.strokeStyle='#00ff66';g.lineWidth=Math.max(1,z*.006);g.lineJoin='round';for(const p of walls){g.beginPath();for(const [x,y] of p)g.lineTo(X(x),Y(y));g.closePath();g.stroke()}
+ const s=z*.075;if(S.infrastructure)for(const q of group(infra,s*.9/k)){const x=X(q.sx/q.n),y=Y(q.sy/q.n);g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.globalAlpha=q.stopped?.4:1;const p=new Path2D(ICON[q.kind]);g.strokeStyle='#000';g.lineWidth=2.5;g.stroke(p);g.fillStyle=KIND[q.kind];g.fill(p);g.restore()}
+ g.drawImage(veil.canvas(),X(0),Y(0),M*k,M*k);
+ const side=(t,x,y,m,col)=>{const r=x<z*.7;label(g,t,r?x+m/2+3:x-m/2-3,y,col,14,r?'left':'right')};
+ const t=z*.055;for(const a of tames){const x=X(a.x),y=Y(a.y);if(x<0||y<0||x>z||y>z)continue;arrow(g,x,y,t,a.yaw,'#fff');if(S.animalNames)side(a.name,x,y,t,'#ebebeb')}
+ for(const o of[point,friend]){const m=z*(o===point?.09:.08),rx=X(o.x),ry=Y(o.y),x=Math.max(m/2,Math.min(z-m/2,rx)),y=Math.max(m/2,Math.min(z-m/2,ry)),out=x!==rx||y!==ry;
+  if(o===point)pin(g,x,y,m*1.2,o.c);else arrow(g,x,y,m,o.yaw,o.c);
+  const text=[S.playerNames?o.name:'',out?Math.round(dist(o))+' m':''].filter(Boolean).join('  ');if(text)side(text,x,y,m,o.c)}
+ arrow(g,z/2,z/2,z*.1,me.yaw,me.c)}
+// ---- The settings window ----
+const ROWS=[['minimap','Minimap'],['playerNames','Player names on the minimap',1],['animalNames','Animal names on the minimap',1],['infrastructure','Drills, generators, pumps and beacons',1],['zoom','Minimap width',1],['compass','Distances on the compass']];
+function panel(){const at=document.activeElement?.dataset?.r;$('set').hidden=!open;$('f8').setAttribute('aria-pressed',open);if(!open)return;
+ $('set').innerHTML=`<div class="bar"><span>MINIMAP SETTINGS</span><span>F8 CLOSES</span></div><div class="list">${ROWS.map(([k,t,map],i)=>{const off=map&&!S.minimap?'disabled':'';return k==='zoom'?`<div class="z"><span class="t" ${off?'style="color:#5c5c54"':''}>${t}</span>${ZOOMS.map(z=>`<button data-r="zoom${z}" ${off} aria-pressed="${S.zoom===z}"><i></i>${z} m</button>`).join('')}<span style="margin-left:8px;color:var(--mute)">${i+1}</span></div>`:`<button data-r="${k}" ${off} aria-pressed="${S[k]}"><i></i><span class="t">${t}</span><span>${i+1}</span></button>`}).join('')}<p>Click a row or press its number.</p></div>`;
+ if(at)$('set').querySelector(`[data-r="${at}"]`)?.focus()}
+const zoom=()=>{if(S.minimap)S.zoom=ZOOMS[(ZOOMS.indexOf(S.zoom)+1)%3];panel();dirty=true};
+const settings=on=>{if(menu)return;open=on;panel();if(!on)$('scene').focus({preventScroll:true})};
+$('set').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r)return;if(r.startsWith('zoom'))S.zoom=+r.slice(4);else S[r]=!S[r];panel();dirty=true};
+$('f7').onclick=zoom;$('f8').onclick=()=>settings(!open);
+$('esc').onclick=()=>{menu=!menu;if(menu){open=false;panel()}$('menu').hidden=!menu;$('esc').setAttribute('aria-pressed',menu);dirty=true};
+const KEYS={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KEYS[e.key]||KEYS[e.key.toLowerCase()];
+ if(k){e.preventDefault();held.add(k)}else if(e.key==='F7'){e.preventDefault();zoom()}else if(e.key==='F8'){e.preventDefault();settings(!open)}else if(e.key==='Escape'&&open)settings(false);
+ else if(open&&/^[1-6]$/.test(e.key)){const [r,,map]=ROWS[e.key-1];if(map&&!S.minimap)return;if(r==='zoom')zoom();else{S[r]=!S[r];panel();dirty=true}}});
+addEventListener('keyup',e=>held.delete(KEYS[e.key]||KEYS[e.key.toLowerCase()]));addEventListener('blur',()=>held.clear());
+for(const b of document.querySelectorAll('[data-w]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.w)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(b.dataset.w);b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(e.detail)return;if(b.dataset.w==='up')move(20);else me.yaw+=b.dataset.w==='left'?-15:15;dirty=true}}
+function move(d){me.x=Math.max(20,Math.min(M-20,me.x+Math.cos(me.yaw*rad)*d));me.y=Math.max(20,Math.min(M-20,me.y+Math.sin(me.yaw*rad)*d));veil.walk(me.x,me.y)}
+const ro=new ResizeObserver(()=>dirty=true);ro.observe($('scene'));document.fonts?.ready.then(()=>dirty=true);
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(held.size&&!open&&!menu){if(held.has('left'))me.yaw-=80*dt;if(held.has('right'))me.yaw+=80*dt;if(held.has('up'))move(45*dt);dirty=true}
+ if(dirty){dirty=false;view();mini()}requestAnimationFrame(loop)}
+veil.walk(me.x,me.y);panel();requestAnimationFrame(loop);
+}</script></body></html>

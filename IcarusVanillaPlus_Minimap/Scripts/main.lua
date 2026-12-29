@@ -1,12 +1,16 @@
--- IcarusMinimapBridge
+-- IcarusVanillaPlus_Minimap
 -- * Draws a minimap in the top-left corner of the game screen (overlay.lua).
 -- * Also writes your position to position.json for the optional browser viewer.
 -- * Shows distances on the game's compass (compass.lua).
 -- It only reads game state. It changes nothing in the game world.
 -- F8 opens the settings window (window.lua). F7 cycles the zoom.
 
--- Set to false to stop writing position.json (only the browser viewer needs it).
-local WRITE_VIEWER_FILE = true
+local Renamed = require("renamed")
+if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
+    print("[IcarusVanillaPlus_Minimap] " .. Renamed.MESSAGE .. "\n")
+    return
+end
+
 local VIEWER_INTERVAL_MS = 200
 
 local Overlay = require("overlay")
@@ -14,6 +18,8 @@ local Identity = require("identity")
 local Settings = require("settings")
 local Window = require("window")
 local Compass = require("compass")
+local Fog = require("fog")
+local MapData = require("mapdata")
 
 local function modDir()
     local src = debug.getinfo(1, "S").source:gsub("^@", "")
@@ -25,7 +31,7 @@ local TMP = OUT .. ".tmp"
 local seq = 0
 local lastError = nil
 
-local function log(msg) print("[IcarusMinimapBridge] " .. msg .. "\n") end
+local function log(msg) print("[IcarusVanillaPlus_Minimap] " .. msg .. "\n") end
 Overlay.log = log
 Identity.log = log
 Settings.log = log
@@ -33,6 +39,8 @@ Window.log = log
 require("fonts").log = log
 Compass.log = log
 Settings.load(modDir() .. "\\settings.txt")
+Fog.log = log
+Fog.file = modDir() .. "\\fog.png"
 
 local function esc(s)
     return (tostring(s):gsub('[%c"\\]', function(c) return string.format("\\u%04x", c:byte()) end))
@@ -295,9 +303,9 @@ local function toJson(info)
     for _, t in ipairs(info.tames or {}) do
         tl[#tl + 1] = string.format('{"name":"%s","x":%s,"y":%s,"z":%s}', esc(t.name), f1(t.x), f1(t.y), f1(t.z))
     end
-    return string.format('{"seq":%d,"time":%d,"map":"%s","x":%s,"y":%s,"z":%s,"yaw":%s,"color":"%s","others":[%s],"tames":[%s]}',
+    return string.format('{"seq":%d,"time":%d,"map":"%s","x":%s,"y":%s,"z":%s,"yaw":%s,"color":"%s","fog":%d,"others":[%s],"tames":[%s]}',
         seq, os.time(), esc(info.map),
-        f1(info.x), f1(info.y), f1(info.z), f1(info.yaw), hex(info.color), table.concat(others, ","), table.concat(tl, ","))
+        f1(info.x), f1(info.y), f1(info.z), f1(info.yaw), hex(info.color), Fog.image(info.world) or 0, table.concat(others, ","), table.concat(tl, ","))
 end
 
 local function write(json)
@@ -325,6 +333,10 @@ local function overlayTick()
     local ok2, err = pcall(Window.update, pc, info and info.world, info ~= nil and not info.noPawn)
     if not ok2 then reportError("settings window failed", err) end
     Compass.update(pc, Settings.get("compass"))
+    if not info or info.enabled then
+        ok2, err = pcall(Fog.update, info and info.world, info and MapData[info.map])
+        if not ok2 then reportError("fog failed", err) end
+    end
     ok2, err = pcall(Overlay.update, info)
     if not ok2 then reportError("overlay failed", err) end
 end
@@ -335,7 +347,7 @@ else
 end
 
 -- Browser viewer file, a few times a second.
-if WRITE_VIEWER_FILE then
+if Settings.get("viewerFile") then
     LoopInGameThreadWithDelay(VIEWER_INTERVAL_MS, function()
         local ok, info = pcall(gather)
         if ok and info then

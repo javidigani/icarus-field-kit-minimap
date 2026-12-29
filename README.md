@@ -73,6 +73,8 @@ the game and set `viewerFile=false` in `ue4ss\Mods\IcarusMinimapBridge_settings.
 | F8 | Open or close the settings window |
 | F7 | Cycle zoom (300 m, 600 m, 1200 m) |
 
+To walk around with the minimap without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
+
 In the settings window, click a row or press its number:
 
 | Number | Option | At first |
@@ -120,6 +122,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusMinimapBridg
 | `Scripts/fog.lua`, `Scripts/png.lua` | Reads what you have explored and draws the fog of war as an image |
 | `Scripts/identity.lua` | Player and tame names and colours |
 | `viewer/` | Optional browser viewer |
+| `docs/` | Interactive simulation of the minimap, see [docs/README.md](docs/README.md) |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0.
 

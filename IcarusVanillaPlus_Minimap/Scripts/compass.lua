@@ -34,6 +34,13 @@ local function iconActor(icon)
     return valid(actor) and actor or nil
 end
 
+-- True for your own character. While you ride, "me" is the mount and you are attached to it.
+local function isMe(actor, me)
+    if actor:GetAddress() == me then return true end
+    local mount = actor:GetAttachParentActor()
+    return valid(mount) and mount:GetAddress() == me
+end
+
 local function distanceM(a, b)
     local dx, dy, dz = a.X - b.X, a.Y - b.Y, a.Z - b.Z
     return math.sqrt(dx * dx + dy * dy + dz * dz) / 100   -- world units are centimetres
@@ -53,7 +60,7 @@ local function iconText(icon, me, from)
     local cached = texts[path]
     if cached == nil then
         local actor = iconActor(icon)
-        cached = actor and actor:GetAddress() ~= me
+        cached = actor and not isMe(actor, me)
             and distanceText(distanceM(from, actor:K2_GetActorLocation())) or false
         texts[path] = cached
     end

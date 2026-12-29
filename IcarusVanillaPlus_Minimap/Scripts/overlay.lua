@@ -6,10 +6,12 @@ local MapData = require("mapdata")
 
 local Overlay = { log = function(_) end }
 
--- Layout, as fractions of the screen. The quest tracker starts about a quarter of the
--- way down the left edge, so the map sits above it.
-local LEFT_FRAC   = 0.012  -- gap from the left edge, fraction of screen width
-local TOP_FRAC    = 0.022  -- gap from the top edge, fraction of screen height
+-- Layout, as fractions of the screen height, because the game's HUD scales with it. The map
+-- sits between the level panel in the corner and the compass, below the line where the game
+-- shows what you got experience for.
+local COMPASS_FRAC = 0.25  -- from the middle of the screen to the map: half the compass and a gap
+local LEVEL_FRAC  = 0.29   -- right end of the level panel. On narrow screens the map stops here
+local TOP_FRAC    = 0.044  -- gap from the top edge
 local SIZE_FRAC   = 0.19   -- map size, fraction of screen height
 local FRAME_FRAC  = 0.02   -- frame thickness, fraction of the map size
 local MARKER_FRAC = 0.10   -- player marker size, fraction of the map size
@@ -456,7 +458,8 @@ function Overlay.update(info)
     local key = vw .. "x" .. vh
     if ui.layoutKey ~= key then
         ui.layoutKey = key
-        local left, top = math.floor(vw * LEFT_FRAC), math.floor(vh * TOP_FRAC)
+        local left = math.floor(math.max(vh * LEVEL_FRAC, vw / 2 - vh * COMPASS_FRAC - size - 2 * frame))
+        local top = math.floor(vh * TOP_FRAC)
         place(ui.frameSlot, left, top, size + 2 * frame, size + 2 * frame)
         place(ui.panelSlot, left + frame, top + frame, size, size)
         local ms = math.floor(size * MARKER_FRAC)

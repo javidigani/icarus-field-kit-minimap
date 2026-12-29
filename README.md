@@ -2,7 +2,7 @@
 
 A minimap mod for the Steam game **Icarus** that shows your position, teammates, tames and nearby buildings on screen while you play, built as a client-side [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
-- Draws a small minimap in the top-left corner of the screen, using the game's own map textures (no images shipped).
+- Draws a small minimap at the top of the screen, left of the compass, using the game's own map textures (no images shipped).
 - Shows your facing, teammates, your tames and nearby buildings, including the bridges, ramps and stairs you built.
 - Marks nearby drills, generators, pumps and beacons with small icons (optional).
 - Shows how far away your waypoint and teammates are, on the game's own compass bar (optional).
@@ -65,7 +65,7 @@ You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
 3. Copy the `IcarusVanillaPlus_Minimap` folder from this repository into
    `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_Minimap\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
-4. Start Icarus and load into a prospect. The minimap appears top-left.
+4. Start Icarus and load into a prospect. The minimap appears at the top, left of the compass.
 
 ### Updating
 
@@ -106,7 +106,7 @@ In the settings window, click a row or press its number:
 | 5 | Minimap width: 300 m, 600 m or 1200 m | 600 m |
 | 6 | Distances on the compass | on |
 
-While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap.
+While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
 
 F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
 

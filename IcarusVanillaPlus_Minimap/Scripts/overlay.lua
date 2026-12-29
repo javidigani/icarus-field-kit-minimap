@@ -172,11 +172,15 @@ local function buildTiles(c, u, mapName)
 end
 
 -- The infrastructure icons are at 2. The fog covers them and the outlines, not the players.
-local Z_BUILDINGS, Z_FOG, Z_TAME, Z_WAYPOINT, Z_PLAYER, Z_LABEL, Z_ME = 1, 3, 4, 5, 5, 6, 7
+-- The key reminder is above the fog and below everything that moves.
+local Z_BUILDINGS, Z_FOG, Z_KEYS, Z_TAME, Z_WAYPOINT, Z_PLAYER, Z_LABEL, Z_ME = 1, 3, 4, 5, 6, 6, 7, 8
 local FOG_COLOR = { R = 0.008, G = 0.009, B = 0.011, A = 1 }
 -- Building outlines: the bright green the game uses on its own map (Medevac icon).
 local OUTLINE_COLOR = { R = 0, G = 1, B = 0.133, A = 0.95 }   -- sRGB (0, 255, 102)
 local OUTLINE_FRAC = 0.004   -- line thickness, fraction of the map size
+-- The keys are bound in main.lua. The minimap is hidden with its checkbox in the settings.
+local KEYS_TEXT = "F8 settings / hide    F7 zoom"
+local KEYS_COLOR = { R = 0.73, G = 0.75, B = 0.52, A = 0.7 }   -- the cream of the game's panels, faint
 local TAME_COLOR = { 235, 235, 235 }  -- white, so animals never look like a player
 
 local function zorder(slot, z) pcall(function() slot:SetZOrder(z) end) end
@@ -338,17 +342,39 @@ local function distanceM(info, o)
     return math.floor(math.sqrt(dx * dx + dy * dy + dz * dz) / 100 + 0.5)
 end
 
+local function setLabelFont(mk, size, outline)
+    local fontSize = math.max(6, math.floor(size * LABEL_FRAC))
+    if mk.fontSize == fontSize then return end
+    mk.fontSize = fontSize
+    pcall(function()
+        mk.label:SetFont({ FontObject = mk.label.Font.FontObject, TypefaceFontName = FName("Regular"), Size = fontSize,
+            OutlineSettings = { OutlineSize = 1, OutlineColor = { R = 0, G = 0, B = 0, A = outline } } })
+    end)
+end
+
+-- A faint reminder of the mod's keys in the lower left corner of the map.
+local function layoutKeys(c, u, size)
+    local h = u.keys
+    if not h then
+        h = {}
+        u.keys = h
+        makeLabel(c, u, h)
+        if not h.label then return end
+        zorder(h.labelSlot, Z_KEYS)
+        h.labelSlot:SetAlignment({ X = 0, Y = 1 })
+        h.label:SetShadowColorAndOpacity({ R = 0, G = 0, B = 0, A = 0.5 })
+        h.label:SetColorAndOpacity({ SpecifiedColor = KEYS_COLOR, ColorUseRule = 0 })
+        h.label:SetText(FText(KEYS_TEXT))
+    end
+    if not h.label then return end
+    setLabelFont(h, size, 0.4)
+    local gap = math.max(2, math.floor(size * 0.015))
+    h.labelSlot:SetPosition({ X = gap, Y = size - gap })
+end
+
 local function updateLabel(mk, text, color, sx, sy, ms, size)
     local tb, ts = mk.label, mk.labelSlot
-    local fontSize = math.max(6, math.floor(size * LABEL_FRAC))
-    if mk.fontSize ~= fontSize then
-        mk.fontSize = fontSize
-        pcall(function()
-            local f = tb.Font
-            tb:SetFont({ FontObject = f.FontObject, TypefaceFontName = FName("Regular"), Size = fontSize,
-                OutlineSettings = { OutlineSize = 1, OutlineColor = { R = 0, G = 0, B = 0, A = 1 } } })
-        end)
-    end
+    setLabelFont(mk, size, 1)
     if mk.text ~= text then
         mk.text = text
         tb:SetText(FText(text))
@@ -436,6 +462,7 @@ function Overlay.update(info)
         local ms = math.floor(size * MARKER_FRAC)
         place(ui.markerSlot, (size - ms) / 2, (size - ms) / 2, ms, ms)
         ui.markerSize = ms
+        layoutKeys(c, ui, size)
         ui.viewLeft, ui.viewTop = left + frame, top + frame
     end
     setVisible(ui, true)

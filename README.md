@@ -91,6 +91,8 @@ the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_set
 | F8 | Open or close the settings window |
 | F7 | Cycle zoom (300 m, 600 m, 1200 m) |
 
+To hide the minimap, press F8 and then 1. The same two keys bring it back. A faint line in the minimap's lower left corner reminds you of F8 and F7.
+
 To walk around with the minimap without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
 
 In the settings window, click a row or press its number:

@@ -14,6 +14,7 @@ end
 local VIEWER_INTERVAL_MS = 200
 
 local Overlay = require("overlay")
+local Bar = require("bar")
 local Identity = require("identity")
 local Settings = require("settings")
 local Window = require("window")
@@ -349,6 +350,7 @@ local function overlayTick()
     end
     ok2, err = pcall(Overlay.update, info)
     if not ok2 then reportError("overlay failed", err) end
+    Bar.tell("F8", Overlay.isShown())
 end
 -- Writes down when this mod held the game up, so that stutter can be traced.
 local SLOW_MS = 20

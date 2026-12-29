@@ -412,6 +412,8 @@ local function publishView(view)
 end
 local HIDDEN_VIEW = "0;0;0;0;0"
 
+function Overlay.isShown() return ui ~= nil and ui.visible == true end
+
 function Overlay.update(info)
     -- No local controller means the world is loading or being torn down, and a new
     -- world frees the old widgets. Forget them without touching them (touching a

@@ -145,7 +145,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `Scripts/identity.lua` | Player and tame names and colours |
 | `viewer/` | Optional browser viewer |
 | `docs/` | Interactive simulation of the minimap, see [docs/README.md](docs/README.md) |
-| `.github/` | Makes a draft release with the mod's zip, started by hand from the Actions tab |
+| `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0.
 

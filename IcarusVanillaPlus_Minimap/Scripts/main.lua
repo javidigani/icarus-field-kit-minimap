@@ -95,21 +95,18 @@ local function localController()
     return nil
 end
 
--- Tamed animals (mounts, pets and livestock are all IcarusMountCharacter actors).
--- Tracked by name (tracker.lua), so there's no per-frame scan of every object and no
--- actor kept between frames.
+-- Tamed animals: mounts, pets and livestock are all IcarusMountCharacter actors.
 local Tracker = require("tracker")
 local Buildings = require("buildings")
 local Infra = require("infrastructure")
 Tracker.log = log
 Buildings.log = log
 Infra.log = log
-Tracker.add("tames", "/Script/Icarus.IcarusMountCharacter", "IcarusMountCharacter")
--- The achievement (accolade) popup, so the minimap can step aside while it shows.
-local POPUP_CLASS = "UMG_AccoladePopup_C"
--- Map waypoints that players place (the game replicates everyone's).
-Tracker.add("waypoints", "/Script/Icarus.IcarusWaypointActor", "IcarusWaypointActor")
-Tracker.add("popup", "/Script/UMG.UserWidget", POPUP_CLASS, function(cls) return cls == POPUP_CLASS end)
+
+local loggedFailure = {}
+local function logFailure(what, err)
+    if not loggedFailure[what] then loggedFailure[what] = true; log(what .. " failed: " .. tostring(err)) end
+end
 
 local loggedTame = {}
 local function str(v)
@@ -132,9 +129,10 @@ local function tameName(a, cls)
     local n = cls:gsub("_C$", ""):gsub("^BP_", ""):gsub("^Mount_", ""):gsub("^Tame_", "")
     return (n:gsub("_", " "))
 end
-local function readTames()
+-- Returns nil when they could not be read right now.
+local function readTames(pc)
     local list = {}
-    Tracker.each("tames", function(a)
+    local read = Tracker.each(pc, "/Script/Icarus.IcarusMountCharacter", "IcarusMountCharacter", function(a)
         local okC, cls = pcall(function() return a:GetClass():GetFName():ToString() end)
         cls = okC and cls or "?"
         local l = a:K2_GetActorLocation()
@@ -146,7 +144,7 @@ local function readTames()
         local okR, r = pcall(function() return a:K2_GetActorRotation() end)
         list[#list + 1] = { name = name, x = l.X, y = l.Y, z = l.Z, yaw = okR and r.Yaw or 0 }
     end)
-    return list
+    return read and list or nil
 end
 
 -- True while a widget is actually on screen: it and every parent are visible.
@@ -174,9 +172,11 @@ end
 -- hidden-but-"visible" container rather than a real popup, so stop hiding for it.
 local POPUP_MAX_SECONDS = 20
 local popupWasShown, popupSince, popupIgnored = false, 0, false
-local function achievementShowing()
-    local shown = false
-    Tracker.each("popup", function(w) if not shown and widgetShown(w) then shown = true end end)
+local function achievementShowing(pc)
+    -- Only the in-prospect controller has the game HUD (not the main menu's).
+    if not pc:IsA("/Script/Icarus.IcarusPlayerControllerSurvival") then return false end
+    local hud = pc.UserInterface
+    local shown = valid(hud) and widgetShown(hud.UMG_AccoladePopup)
     if shown ~= popupWasShown then
         popupWasShown, popupSince, popupIgnored = shown, os.time(), false
         log("achievement popup " .. (shown and "shown, hiding minimap" or "gone, minimap back"))
@@ -188,16 +188,30 @@ local function achievementShowing()
     return shown and not popupIgnored
 end
 
-local seededWorld = nil
-local function onWorld(world)
-    if world == seededWorld then return end
-    seededWorld = world
-    for _, key in ipairs({ "tames", "popup", "waypoints" }) do
-        Tracker.clear(key)
-        local ok, err = pcall(Tracker.seed, key)
-        if not ok then log("seed " .. key .. " failed: " .. tostring(err)) end
-    end
+-- Map waypoints that players place (the game replicates everyone's), coloured like the player
+-- who placed them. slotByPs: player state address -> place in the player list.
+-- Returns nil when they could not be read right now.
+local function readWaypoints(pc, slotByPs)
+    local list = {}
+    local read = Tracker.each(pc, "/Script/Icarus.IcarusWaypointActor", "IcarusWaypointActor", function(wp)
+        local l = wp:K2_GetActorLocation()
+        local okO, owner = pcall(function() return wp:GetOwningPlayerState() end)
+        local w = { x = l.X, y = l.Y, z = l.Z, name = "Waypoint" }
+        if okO and valid(owner) then
+            w.name = playerName(owner)
+            w.color = { Identity.color({ ps = owner, name = w.name }, slotByPs[owner:GetAddress()] or 1) }
+        else
+            w.color = { 255, 255, 255 }
+        end
+        list[#list + 1] = w
+    end)
+    return read and list or nil
 end
+
+-- Animals and waypoints are read ten times a second and drawn from this in between.
+local READ_FRAMES = 6
+local seen = { world = nil, tames = {}, waypoints = {} }
+local frames = 0
 
 -- Reads everything both outputs need. Returns nil when not in a game world.
 local function gather()
@@ -225,19 +239,24 @@ local function gather()
     local myPs = nil
     pcall(function() myPs = pc.PlayerState end)
 
-    if info.world then onWorld(info.world) end
-    local okT, list = pcall(readTames)
-    info.tames = okT and list or {}
-    local okP, popup = pcall(achievementShowing)
+    if seen.world ~= info.world then seen = { world = info.world, tames = {}, waypoints = {} }; frames = 0 end
+    local readNow = frames % READ_FRAMES == 0
+    frames = frames + 1
+    if readNow then
+        local okT, list = pcall(readTames, pc)
+        if okT then seen.tames = list or seen.tames else logFailure("tames", list) end
+    end
+    info.tames = seen.tames
+    local okP, popup = pcall(achievementShowing, pc)
     info.popup = okP and popup or false
     if info.world then
         local okB, b = true, nil
-        if Settings.get("buildings") then okB, b = pcall(Buildings.get, info.world, info.x, info.y) end
+        if Settings.get("buildings") then okB, b = pcall(Buildings.get, info.world, pc, info.x, info.y) end
         if okB then info.buildings = b
-        elseif not loggedTame["!bld"] then loggedTame["!bld"] = true; log("building outlines failed: " .. tostring(b)) end
-        local okI, inf = pcall(Infra.get, info.world, info.x, info.y)
+        else logFailure("building outlines", b) end
+        local okI, inf = pcall(Infra.get, info.world, pc, info.x, info.y)
         if okI then info.infra = inf
-        elseif not loggedTame["!infra"] then loggedTame["!infra"] = true; log("infrastructure failed: " .. tostring(inf)) end
+        else logFailure("infrastructure", inf) end
     end
 
     info.others = {}
@@ -270,20 +289,11 @@ local function gather()
     -- Your own colour: the game's identity for you, or your place in the player list.
     info.color = { Identity.color({ ps = myPs, pawn = pawn, pc = pc, name = "you" }, mySlot) }
 
-    -- Waypoints, coloured like the player who placed them.
-    info.waypoints = {}
-    pcall(Tracker.each, "waypoints", function(wp)
-        local l = wp:K2_GetActorLocation()
-        local okO, owner = pcall(function() return wp:GetOwningPlayerState() end)
-        local w = { x = l.X, y = l.Y, z = l.Z, name = "Waypoint" }
-        if okO and valid(owner) then
-            w.name = playerName(owner)
-            w.color = { Identity.color({ ps = owner, name = w.name }, slotByPs[owner:GetAddress()] or 1) }
-        else
-            w.color = { 255, 255, 255 }
-        end
-        info.waypoints[#info.waypoints + 1] = w
-    end)
+    if readNow then
+        local okW, list = pcall(readWaypoints, pc, slotByPs)
+        if okW then seen.waypoints = list or seen.waypoints else logFailure("waypoints", list) end
+    end
+    info.waypoints = seen.waypoints
     return info
 end
 
@@ -338,16 +348,28 @@ local function overlayTick()
     Menu.setWindow(Window.isOpen())
     Compass.update(pc, Settings.get("compass"))
     if not info or info.enabled then
-        ok2, err = pcall(Fog.update, info and info.world, info and MapData[info.map])
+        ok2, err = pcall(Fog.update, info and info.world, info and MapData[info.map], pc)
         if not ok2 then reportError("fog failed", err) end
     end
     ok2, err = pcall(Overlay.update, info)
     if not ok2 then reportError("overlay failed", err) end
 end
+-- Writes down when this mod held the game up, so that stutter can be traced.
+local SLOW_MS = 20
+local slowLines = 50
+local function timedTick()
+    local start = os.clock()
+    overlayTick()
+    local ms = (os.clock() - start) * 1000
+    if ms >= SLOW_MS and slowLines > 0 then
+        slowLines = slowLines - 1
+        log(string.format("slow: %.0f ms in one frame", ms))
+    end
+end
 if EngineTickAvailable then
-    LoopInGameThreadAfterFrames(1, overlayTick)
+    LoopInGameThreadAfterFrames(1, timedTick)
 else
-    LoopInGameThreadWithDelay(16, overlayTick)
+    LoopInGameThreadWithDelay(16, timedTick)
 end
 
 -- Browser viewer file, a few times a second.

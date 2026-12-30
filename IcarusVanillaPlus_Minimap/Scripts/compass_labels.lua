@@ -10,8 +10,9 @@ local TEXT_OFFSET_Y = 0    -- moves the text down (positive) or up (negative)
 
 local VIS_COLLAPSED, VIS_HIT_TEST_INVISIBLE = 1, 3
 
--- Icon path -> { box = path, text = path, last = {last values set} }. Only names are
--- kept; the widgets are looked up again on every use, so a freed one is never touched.
+-- Icon path -> { box = path, at = index in the panel, last = {last values set} }. Only the
+-- name is kept, and the box is found again among the children of the compass panel on every
+-- use. A freed one is never touched, and never looked up by name, which takes 50 ms.
 local known = {}
 local count = 0
 
@@ -56,15 +57,24 @@ local function create(icon)
     box:AddChild(canvas)
     box:SetVisibility(VIS_COLLAPSED)
     if kind == "overlay" then panel:AddChildToOverlay(box) else panel:AddChildToCanvas(box) end
-    return { box = pathOf(box), text = pathOf(text), kind = kind, last = {} }
+    return { box = pathOf(box), at = panel:GetChildrenCount() - 1, kind = kind, last = {} }
 end
 
--- The label's widgets, or nil when the game has freed or removed them.
-local function find(entry)
-    local box, text = StaticFindObject(entry.box), StaticFindObject(entry.text)
-    if valid(box) and valid(text) and valid(box:GetParent()) then return box, text end
+-- The label's box, or nil when the game has removed it from the panel.
+local function find(entry, panel)
+    local count = panel:GetChildrenCount()
+    if entry.at < count then
+        local box = panel:GetChildAt(entry.at)
+        if valid(box) and pathOf(box) == entry.box then return box end
+    end
+    for i = 0, count - 1 do   -- the place changes when an icon before it is removed
+        local box = panel:GetChildAt(i)
+        if valid(box) and pathOf(box) == entry.box then entry.at = i; return box end
+    end
     return nil
 end
+
+local function textOf(box) return box:GetChildAt(0):GetChildAt(0) end   -- box, canvas, text
 
 -- Calls set() only when the values differ from the last call.
 local function apply(entry, field, set, ...)
@@ -153,32 +163,35 @@ end
 function Labels.show(icon, str)
     local path = pathOf(icon)
     local entry = known[path]
-    local box, text
-    if entry then box, text = find(entry) end
+    local panel = icon:GetParent()
+    if not valid(panel) then return false end
+    local box = entry and find(entry, panel)
     if not box then
         entry = create(icon)
         known[path] = entry
-        if not entry then return false end
-        box, text = find(entry)
+        box = entry and find(entry, panel)
         if not box then return false end
     end
     entry.used = true
     if entry.str ~= str then
         entry.str = str
-        text:SetText(FText(str))
+        textOf(box):SetText(FText(str))
     end
     follow(entry, icon, box)
     return entry.visible
 end
 
 -- Removes every label that Labels.show was not called for since the last sweep, such as
--- those of icons that are gone.
-function Labels.sweep()
+-- those of icons that are gone. panels: where to look for them. None
+-- when the compass itself is gone, and then the labels are gone with it.
+function Labels.sweep(panels)
     for path, entry in pairs(known) do
         if entry.used then
             entry.used = false
         else
-            local box = find(entry)
+            local box = nil
+            for _, panel in ipairs(panels) do box = box or find(entry, panel) end
+            if not box and #panels > 0 then Labels.logOnce("left", "a label is not in the compass panels any more") end
             if box then box:RemoveFromParent() end
             known[path] = nil
         end

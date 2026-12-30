@@ -24,8 +24,6 @@ local PIXELS = 256            -- image size; the game scales it up smoothly
 local CURVE = { { 2.25, 0 }, { 2.75, 0.12 }, { 3.25, 0.5 }, { 3.75, 0.77 }, { 4.25, 0.93 }, { 4.75, 1 } }
 local REACH = CURVE[#CURVE][1]
 
-Tracker.add("maps", "/Script/Icarus.MapManagerBase", "MapManagerBase")
-
 local s = nil                 -- state for the current world, see reset()
 local logged = {}
 local imageId = 0
@@ -40,8 +38,6 @@ local function reset(world, m)
         version = 0, drawn = 0, triedAt = 0, updatedAt = 0,
     }
     logged = {}
-    Tracker.clear("maps")
-    Tracker.seed("maps")
 end
 
 local function darkness(d)
@@ -139,16 +135,17 @@ local function readRows(manager, m)
     until os.clock() - start >= BUDGET_S
 end
 
--- Reads a little more of the grid. m: the map's bounds (mapdata.lua).
-local function read(m)
+-- Reads a little more of the grid. m: the map's bounds (mapdata.lua). context: any object in
+-- the world.
+local function read(m, context)
     local found = false
-    Tracker.each("maps", function(manager)
+    local looked = Tracker.each(context, "/Script/Icarus.MapManagerBase", "MapManagerBase", function(manager)
         if found then return end
         found = true
         local ok, err = pcall(readRows, manager, m)
         if not ok then logOnce("read", "fog: could not read the fog data: " .. tostring(err)) end
     end)
-    if not found then logOnce("manager", "fog: the game's map data isn't there yet. The map stays covered") end
+    if looked and not found then logOnce("manager", "fog: the game's map data isn't there yet. The map stays covered") end
 end
 
 -- Draws the fog over the whole map as rows of white pixels with the darkness as alpha.
@@ -253,13 +250,14 @@ local function draw(m)
 end
 
 -- Call every frame. world: something that identifies the game world, or nil outside one.
-function Fog.update(world, m)
+-- context: any object in it.
+function Fog.update(world, m, context)
     if not world or not m then s = nil; return end
     if not s or s.world ~= world or s.map ~= m then reset(world, m) end
     local now = os.clock()
     if now - s.updatedAt < INTERVAL_S then return end
     s.updatedAt = now
-    read(m)
+    read(m, context)
     draw(m)
 end
 

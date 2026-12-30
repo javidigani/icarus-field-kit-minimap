@@ -60,21 +60,17 @@ local CLASSES = {
     BP_Makeshift_Beacon_C           = { "beacon" },
 }
 
-Tracker.add("infra", "/Script/Icarus.Deployable", "Deployable", function(cls) return CLASSES[cls] ~= nil end)
-
 local data = { version = 0, items = {} }
-local seededWorld, readAt, readVer = nil, 0, -1
+local readWorld, readAt = nil, 0
 local lastSummary = nil
 local logged = {}
 local function logOnce(msg)
     if not logged[msg] then logged[msg] = true; Infra.log(msg) end
 end
 
-local function readOne(obj, px, py)
-    if obj:IsActorBeingDestroyed() then return nil end
-    local cls = obj:GetClass():GetFName():ToString()
+local function readOne(obj, cls, px, py)
     local def = CLASSES[cls]
-    if not def then return nil end
+    if not def or obj:IsActorBeingDestroyed() then return nil end
     local l = obj:K2_GetActorLocation()
     local dx, dy = l.X - px, l.Y - py
     local d2 = dx * dx + dy * dy
@@ -105,25 +101,23 @@ local function summarize(items)
 end
 
 -- Returns { version, items } for the current position, or nil while switched off.
-function Infra.get(world, px, py)
-    if world ~= seededWorld then
-        seededWorld = world
-        Tracker.clear("infra")
-        local ok, err = pcall(Tracker.seed, "infra")
-        if not ok then Infra.log("infrastructure: seed scan failed: " .. tostring(err)) end
+-- world: its address. context: any object in it.
+function Infra.get(world, context, px, py)
+    if world ~= readWorld then
+        readWorld = world
         data = { version = data.version + 1, items = {} }
         readAt = 0
     end
     if not Infra.enabled then return nil end
-    -- At most once a second, even while many machines stream in at once.
-    local age = os.time() - readAt
-    if age >= REFRESH_SECONDS or (age >= 1 and Tracker.version("infra") ~= readVer) then
-        local items = {}
-        Tracker.each("infra", function(obj)
-            local ok, it = pcall(readOne, obj, px, py)
+    if os.time() - readAt >= REFRESH_SECONDS then
+        readAt = os.time()
+        local items, className = {}, Tracker.classNames()
+        local read = Tracker.each(context, "/Script/Icarus.Deployable", "Deployable", function(obj)
+            local ok, it = pcall(function() return readOne(obj, className(obj), px, py) end)
             if not ok then logOnce("infrastructure: could not read a machine: " .. tostring(it))
             elseif it then items[#items + 1] = it end
         end)
+        if not read then return data end
         -- A fixed order, so grouping doesn't change from one read to the next.
         table.sort(items, function(a, b)
             if a.kind ~= b.kind then return a.kind < b.kind end
@@ -131,7 +125,6 @@ function Infra.get(world, px, py)
             return a.y < b.y
         end)
         data = { version = data.version + 1, items = items }
-        readAt, readVer = os.time(), Tracker.version("infra")
         summarize(items)
     end
     return data

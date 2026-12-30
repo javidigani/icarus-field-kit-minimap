@@ -1,4 +1,4 @@
-A minimap with your position, teammates, tames and nearby buildings, and distances on the compass. F8 opens its settings, F7 changes the zoom.
+A minimap with your position, teammates, tames and nearby buildings, and distances on the compass. F2 opens the menu with the minimap and its settings.
 
 ## Install
 
@@ -8,6 +8,10 @@ By hand: install the stable [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/
 
 Install it on your own PC. A dedicated server needs nothing installed. The [README](https://github.com/javidigani/icarus-vanilla-plus-minimap#readme) has the full steps.
 
+## Changes
+
+- The F2 menu has one slice for the minimap now. Point at it, and **Show** or **Hide** and **Settings** slide out as smaller slices. A click on the big slice still shows or hides the minimap right away.
+
 ## Status
 
-Earlier versions were tested in single player. The new place of the minimap, left of the compass, has not been tried in the game yet.
+Tested in single player, including the options that slide out in the menu.

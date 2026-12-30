@@ -2,16 +2,16 @@
 
 A minimap mod for the Steam game **Icarus** that shows your position, teammates, tames and nearby buildings on screen while you play, built as a client-side [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
-- Draws a small minimap at the top of the screen, left of the compass, using the game's own map textures (no images shipped).
+- Draws a small minimap in the top left corner of the screen, using the game's own map textures (no images shipped).
 - Shows your facing, teammates, your tames and nearby buildings, including the bridges, ramps and stairs you built.
 - Marks nearby drills, generators, pumps and beacons with small icons (optional).
 - Shows how far away your waypoint and teammates are, on the game's own compass bar (optional).
-- Has a settings window with checkboxes (F8). Your choices are remembered between games.
+- Has a settings window with checkboxes. Your choices are remembered between games.
 - Respects the game's fog of war: places you haven't explored stay dark.
 - Hides itself while a game menu is open.
 - Optional browser viewer for a second screen.
 
-It only reads game state. It does not change any game file or save data. It writes three files of its own, `settings.txt`, `fog.png` and `position.json`, in the mod's folder.
+It only reads game state. It does not change any game file or save data. It writes four files of its own: `fog.png` and `position.json` in the mod's folder, and `IcarusVanillaPlus_Minimap_settings.txt` and `IcarusVanillaPlus_menu.txt` in `ue4ss\Mods`.
 
 Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs these mods, keeps them up to date and turns each one on or off.
 
@@ -68,7 +68,7 @@ You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
 3. Copy the `IcarusVanillaPlus_Minimap` folder from this repository into
    `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_Minimap\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
-4. Start Icarus and load into a prospect. The minimap appears at the top, left of the compass.
+4. Start Icarus and load into a prospect. The minimap appears in the top left corner, under your level and experience.
 
 ### Updating
 
@@ -91,10 +91,11 @@ the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_set
 
 | Key | Action |
 | --- | --- |
-| F8 | Open or close the settings window |
-| F7 | Cycle zoom (300 m, 600 m, 1200 m) |
+| F2 | Open or close the menu: **Minimap** shows or hides the minimap, and its option **Settings** opens the settings |
 
-To hide the minimap, press F8 and then 1. The same two keys bring it back. A faint line in the minimap's lower left corner reminds you of F8 and F7.
+Each Vanilla+ mod with something to show has one slice in the menu. Point at **Minimap**, and its options slide out as smaller slices: **Show** or **Hide**, and **Settings**. A click on the big slice shows or hides the minimap right away. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is your only mod with something to show, **Minimap** and **Minimap settings** are the big slices. A faint line in the minimap's lower left corner reminds you of the key.
+
+The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
 To walk around with the minimap without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
 
@@ -105,13 +106,15 @@ In the settings window, click a row or press its number:
 | 1 | Minimap | on |
 | 2 | Player names on the minimap | off |
 | 3 | Animal names on the minimap | off |
-| 4 | Drills, generators, pumps and beacons | on |
-| 5 | Minimap width: 300 m, 600 m or 1200 m | 600 m |
-| 6 | Distances on the compass | on |
+| 4 | Show buildings | on |
+| 5 | Drills, generators, pumps and beacons | on |
+| 6 | Minimap width: 300 m, 600 m or 1200 m | 600 m |
+| 7 | Distances on the compass | on |
+| 8 | Cairns on the minimap, only if you have the Cairn Atlas mod | on |
 
-While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
+While the minimap is off, options 2 to 6 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
 
-F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
+The zoom is number 6. F2 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
 
 If you used the separate `IcarusCompassDistances` mod before, remove it. This mod now does the same, and with both you get every distance twice.
 
@@ -123,7 +126,7 @@ If the mod can't read what you have explored, the terrain stays dark. The browse
 
 ## Uninstall
 
-Delete the `IcarusVanillaPlus_Minimap` folder, and `IcarusVanillaPlus_Minimap_settings.txt` beside it. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusVanillaPlus_Minimap` folder, and `IcarusVanillaPlus_Minimap_settings.txt` beside it. If you remove all Vanilla+ mods, delete `IcarusVanillaPlus_menu.txt` there too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
@@ -135,7 +138,10 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | --- | --- |
 | `Scripts/main.lua` | Entry point: reads game state, key binds, viewer file |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
-| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar that this mod is running |
+| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Vanilla+ mod that has something to show |
+| `menu/` | The pictures of the menu |
+| `IcarusVanillaPlus_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
 | `Scripts/overlay.lua` | Builds and draws the in-game minimap widget |
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
 | `Scripts/tracker.lua`, `Scripts/buildings.lua` | Building outlines |
@@ -143,14 +149,16 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `Scripts/compass.lua`, `Scripts/compass_labels.lua` | Distances on the compass |
 | `Scripts/settings.lua`, `Scripts/window.lua` | Saved options and the settings window |
 | `Scripts/keep.lua` | Keeps the saved options outside the mod's folder |
-| `Scripts/fonts.lua` | Finds the game's own fonts for the settings window |
+| `Scripts/fonts.lua` | Finds the game's own fonts |
+| `Scripts/cairns.lua` | The checkbox for the cairns of the Cairn Atlas mod |
 | `Scripts/fog.lua`, `Scripts/png.lua` | Reads what you have explored and draws the fog of war as an image |
 | `Scripts/identity.lua` | Player and tame names and colours |
 | `viewer/` | Optional browser viewer |
+| `tests/menu_test.lua` | Checks the menu against a small stand-in for the game: `pip install lupa`, then `python tests/run_menu.py` |
 | `docs/` | Interactive simulation of the minimap, see [docs/README.md](docs/README.md) |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0. The menu and its options were tested in single player.
 
 ## How does this mod control performance impact and lag?
 
@@ -162,8 +170,9 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **Infrastructure is read every 2 seconds.** Positions and on/off states of nearby machines are re-read on that timer, not per frame. Machines of the same kind that would overlap share one icon, and an icon fades when everything it stands for is stopped.
 - **The fog is drawn in small steps.** Reading and drawing it takes a few milliseconds at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds.
 - **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so the only image read from disk is the fog, when it has changed.
+- **The menu costs almost nothing while it is closed.** Each frame it only looks whether you pressed the key or chose something. Its pictures are loaded when you first open it in a world.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
+- **Optional extras can be turned off.** Turn the minimap, the building outlines, the infrastructure icons or the compass distances off in the settings window. If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
 
 ## License
 

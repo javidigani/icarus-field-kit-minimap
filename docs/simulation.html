@@ -20,7 +20,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn{min-height:42px;padding:6px 14px;background:#2b3026e6;border:1px solid #98a67e;color:#dfe8bd;font-size:16px;font-weight:400;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .btn:hover:not(:disabled){background:#4a5340}kbd{font:600 15px Oxanium,sans-serif;background:#d3e3a9;color:#14160f;border-radius:2px;padding:3px 7px;letter-spacing:0}.btn:disabled{opacity:.45;cursor:default}
-.btn.go{background:#3d2c0cf0;border-color:#d0901f;color:var(--amber)}.btn.go:hover:not(:disabled){background:#5b4212}.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}
+.btn.go{background:#3d2c0cf0;border-color:#d0901f;color:var(--amber)}.btn.go:hover:not(:disabled){background:#5b4212}.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}.btn[aria-pressed=true]:hover:not(:disabled){background:#ffd069}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar{background:var(--amber);color:#14120e;font-weight:600;padding:5px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .panel{background:#161613e6;border:1px solid #5d6350}
@@ -38,7 +38,7 @@ input[type=text],textarea{background:var(--row);border:1px solid var(--line);pad
 #mini{left:12px;top:72px;height:min(calc(100% - 134px),270px);width:auto;aspect-ratio:1;border:5px solid #15181ccc;outline:1px solid #5d6350}
 #lvl{position:absolute;left:12px;top:8px;width:210px;color:#dbe6b4;font:400 13px/1 Oxanium,sans-serif;text-shadow:1px 1px 1px #000b;pointer-events:none}
 #lvl div{display:flex;justify-content:space-between;align-items:baseline}#lvl big{font-size:21px;color:var(--amber);margin-left:7px}#lvl i{display:block;height:9px;margin-top:2px;border:1px solid #dbe6b4;border-bottom:0;padding:3px 3px 0}#lvl i::before{content:"";display:block;height:6px;background:linear-gradient(90deg,#dbe6b4 38%,#14120ecc 0)}#lvl p{margin:9px 0 0 6px;color:#5cb0ff;font-weight:600}
-#set{border:1px solid #5d6350;position:absolute;right:12px;top:50%;transform:translateY(-50%);max-height:100%;overflow:auto;width:456px;background:#141414f0;font-size:17px}
+#set{border:1px solid #5d6350;position:absolute;right:12px;top:50%;transform:translateY(-50%);max-height:100%;overflow:auto;width:490px;background:#141414f0;font-size:17px}
 #set .bar{padding:8px 14px}#set .bar span+span{font-size:14px}
 #set .list{padding:10px 12px;display:grid;gap:4px}
 #set button{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:5px 12px;background:var(--row);border:0;text-align:left;color:var(--mute)}
@@ -46,14 +46,14 @@ input[type=text],textarea{background:var(--row);border:1px solid var(--line);pad
 #set button[aria-pressed=true]{color:var(--ink)}#set button:disabled{color:#5c5c54;cursor:default}
 #set i{width:20px;height:20px;border:2px solid #96967f;background:#14120e;padding:3px;flex:none}
 #set button[aria-pressed=true] i::before{content:"";display:block;height:100%;background:var(--amber)}#set button:disabled i{border-color:#5c5c54}#set button:disabled[aria-pressed=true] i::before{background:#5c5c54}
-#set span.t{flex:1}#set .z{display:flex;align-items:center;gap:5px;padding:0 12px}#set .z button{width:auto;flex:none;gap:6px;padding-inline:7px;font-size:15px}
+#set span.t{flex:1}#set .z{display:flex;align-items:center;gap:5px;padding:0 12px}#set .z .t{white-space:nowrap}#set .z button{width:auto;flex:none;gap:6px;padding-inline:7px;font-size:15px}
 #set p{margin:4px 12px 0;font-size:14px;color:var(--mute)}
 #menu{position:absolute;inset:0;background:#0009;display:grid;place-items:center;font:600 26px Oxanium,sans-serif}
 .under{position:absolute;left:10px;right:10px;bottom:10px;justify-content:space-between}
 .walk .btn{user-select:none;-webkit-user-select:none;touch-action:none}
-@media(max-width:700px){#set .z{flex-wrap:wrap}#set{right:3%;width:94%}#stage{flex:none;height:500px}#mini{height:auto;width:44%}}
-@media(max-height:640px) and (min-width:701px){#set{top:62px;transform:none}}
-@media(max-height:640px){#set{font-size:15px;line-height:1.2}#set .bar{padding:5px 12px}#set button{min-height:26px;padding:1px 10px}#set i{width:18px;height:18px}#set .list{gap:2px;padding:6px 8px}#set p{display:none}}
+@media(max-width:700px){#set .z{flex-wrap:wrap}#set{right:3%;top:8px;transform:none;width:94%!important}#set{font-size:15px}#set button{min-height:32px;padding:3px 10px}#set p{display:none}#stage{flex:none;height:500px}#mini{height:auto;width:44%}}
+@media(max-height:640px) and (min-width:701px){#set{top:58px;transform:none}#set .bar{padding:3px 12px!important}}
+@media(max-height:640px){#set{width:456px;font-size:15px;line-height:1.2}#set .bar{padding:5px 12px}#set button{min-height:26px;padding:1px 10px}#set i{width:18px;height:18px}#set .list{gap:2px;padding:6px 8px}#set p{display:none}}
 </style></head><body><main>
 <header><h1>Minimap</h1><p id="tip" role="status"></p></header>
 <div id="stage" tabindex="0" role="application" aria-label="Game view. W A S D or the arrow keys walk, drag to turn."><canvas id="view"></canvas><div id="lvl" aria-hidden="true"><div><span>LVL:<big>12</big></span><span>41250/52000 EXP</span></div><i></i><p>3 BLUEPRINT POINTS</p></div><canvas id="mini"></canvas><div id="menu" hidden>Game menu</div>

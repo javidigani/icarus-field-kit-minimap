@@ -88,9 +88,9 @@ the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_set
 
 | Key | Action |
 | --- | --- |
-| F2 | Open or close the menu: **Minimap** shows or hides the minimap, **Minimap settings** opens its settings |
+| F2 | Open or close the menu: **Minimap** shows or hides the minimap, and its option **Settings** opens the settings |
 
-Move the mouse to an entry and click. The middle of the menu says what a click does. F2 or Esc closes it without a choice. Other Vanilla+ mods add their panels to the same menu. A faint line in the minimap's lower left corner reminds you of the key.
+Each Vanilla+ mod with something to show has one slice in the menu. Point at **Minimap**, and its options slide out as smaller slices: **Show** or **Hide**, and **Settings**. A click on the big slice shows or hides the minimap right away. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is your only mod with something to show, **Minimap** and **Minimap settings** are the big slices. A faint line in the minimap's lower left corner reminds you of the key.
 
 The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
@@ -155,7 +155,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `docs/` | Interactive simulation of the minimap, see [docs/README.md](docs/README.md) |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0. The menu was tested in single player.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0. The menu was tested in single player, but not yet with the options that slide out.
 
 ## How does this mod control performance impact and lag?
 

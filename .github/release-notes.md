@@ -18,4 +18,4 @@ Install it on your own PC. A dedicated server needs nothing installed. The [READ
 
 ## Status
 
-Earlier versions were tested in single player. The menu, the new size and place, and the new options have not been tried in the game yet.
+Tested in single player: the menu, the settings window and **Show buildings**.

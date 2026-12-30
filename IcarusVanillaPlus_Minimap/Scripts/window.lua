@@ -6,6 +6,7 @@
 local Settings = require("settings")
 local Fonts = require("fonts")
 local Identity = require("identity")
+local Cairns = require("cairns")
 
 local Window = { log = function(_) end }
 
@@ -18,8 +19,18 @@ local ROWS = {
     { key = "infrastructure", text = "Drills, generators, pumps and beacons", needsMap = true },
     { key = "zoom",           text = "Minimap width",                         needsMap = true },
     { key = "compass",        text = "Distances on the compass" },
+    { key = "cairns",         text = "Cairns on the minimap",                 needsMap = true },   -- only with the atlas
 }
 Window.KEY_COUNT = #ROWS   -- number keys in use, one per row
+
+local function value(key)
+    if key == "cairns" then return Cairns.get() == true end
+    return Settings.get(key)
+end
+local function toggle(key)
+    if key == "cairns" then Cairns.toggle() else Settings.toggle(key) end
+end
+local function there(row) return row.key ~= "cairns" or Cairns.get() ~= nil end
 
 local function enabled(row) return not row.needsMap or Settings.get("minimap") end
 
@@ -49,8 +60,10 @@ local function valid(o) return o ~= nil and o.IsValid ~= nil and o:IsValid() end
 local ui = nil
 
 -- Set by the key binds, which run outside the game thread, and handled in update().
-local wantToggle, wantClose, pressedNumbers = false, false, {}
-function Window.requestToggle() wantToggle = true end
+local wantOpen, wantClose, pressedNumbers = nil, false, {}
+-- From the menu, which may need a moment to give the mouse back.
+local WAIT_SECONDS = 1
+function Window.requestOpen() wantOpen = os.clock() + WAIT_SECONDS end
 -- For Esc. The game can react to the same key press and open its own menu, so the window
 -- makes room for that menu instead of staying open behind it.
 function Window.requestClose() if ui then wantClose = true end end
@@ -195,13 +208,16 @@ local function build(pc)
     local list = construct("VerticalBox", tree)
     for i, row in ipairs(ROWS) do
         local key, line = row.key, nil
-        if key == "zoom" then
+        if not there(row) then
+            goto continue
+        elseif key == "zoom" then
             line = zoomRow(row, tostring(i))
         else
             line = addBox(checkbox(tree, row.text, tostring(i)), row,
-                function() return Settings.get(key) end, function() Settings.toggle(key) end)
+                function() return value(key) end, function() toggle(key) end)
         end
         list:AddChildToVerticalBox(line):SetPadding(pad(0, 0, 0, 5))
+        ::continue::
     end
 
     local hint = "Click a row or press its number."
@@ -209,7 +225,7 @@ local function build(pc)
 
     local title = construct("HorizontalBox", tree)
     addTo(title, label(tree, "MINIMAP SETTINGS", "title", TITLE_SIZE, INK), pad(0, 0, 40, 0), true)
-    addTo(title, label(tree, "F8 CLOSES", "title", SMALL_SIZE, INK))
+    addTo(title, label(tree, "ESC CLOSES", "title", SMALL_SIZE, INK))
 
     local window = construct("VerticalBox", tree)
     window:AddChildToVerticalBox(block(tree, AMBER, pad(14, 7, 14, 7), title))
@@ -264,8 +280,8 @@ local function applyInput()
     if not ui.widget:IsInViewport() then error("the game removed it") end
     for _, n in ipairs(pressedNumbers) do
         local row = ROWS[n]
-        if row and enabled(row) then
-            if row.key == "zoom" then Settings.nextZoom() else Settings.toggle(row.key) end
+        if row and there(row) and enabled(row) then
+            if row.key == "zoom" then Settings.nextZoom() else toggle(row.key) end
         end
     end
     for _, b in ipairs(ui.boxes) do
@@ -287,19 +303,20 @@ end
 -- Call every frame. pc: the local player controller, world: the address of its world,
 -- playing: true while the player has a character.
 function Window.update(pc, world, playing)
-    local toggle, shut = wantToggle, wantClose
-    wantToggle, wantClose = false, false
+    local shut = wantClose
+    wantClose = false
     if ui and (not pc or ui.world ~= world or ui.pc ~= pc:GetAddress()) then ui = nil end
     if pc then
-        if ui and (toggle or shut or not playing) then
-            close(pc, toggle and "F8" or shut and "Esc" or "no character")
+        if ui and (shut or not playing) then
+            close(pc, shut and "key" or "no character")
         elseif ui then
             local ok, err = pcall(applyInput)
             if not ok then
                 Window.log("settings window failed: " .. tostring(err))
                 close(pc, "error")
             end
-        elseif toggle and playing then
+        elseif wantOpen and playing and not (pc.bShowMouseCursor and os.clock() < wantOpen) then
+            wantOpen = nil
             local ok, err = pcall(open, pc, world)
             if not ok then
                 Window.log("could not open the settings window: " .. tostring(err))

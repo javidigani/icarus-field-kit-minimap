@@ -3,7 +3,7 @@
 -- * Also writes your position to position.json for the optional browser viewer.
 -- * Shows distances on the game's compass (compass.lua).
 -- It only reads game state. It changes nothing in the game world.
--- F8 opens the settings window (window.lua). F7 cycles the zoom.
+-- The menu (F2) shows or hides the minimap and opens the settings window (window.lua).
 
 local Renamed = require("renamed")
 if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
@@ -19,6 +19,7 @@ local Identity = require("identity")
 local Settings = require("settings")
 local Window = require("window")
 local Compass = require("compass")
+local Menu = require("menu")
 local Fog = require("fog")
 local MapData = require("mapdata")
 
@@ -230,7 +231,7 @@ local function gather()
     -- Menus, inventory and other windows show the mouse cursor. The settings window does
     -- too, but the map stays up behind it so you see what each option does.
     local okM, cursor = pcall(function() return pc.bShowMouseCursor end)
-    info.menuOpen = okM and cursor == true and not Window.isOpen()
+    info.menuOpen = okM and cursor == true and not Window.isOpen() and not Menu.isOpen()
 
     local loc = pawn:K2_GetActorLocation()
     local rot = pc:GetControlRotation()
@@ -344,6 +345,7 @@ local function overlayTick()
     local pc = info and info.pc
     local ok2, err = pcall(Window.update, pc, info and info.world, info ~= nil and not info.noPawn)
     if not ok2 then reportError("settings window failed", err) end
+    Menu.setWindow(Window.isOpen())
     Compass.update(pc, Settings.get("compass"))
     if not info or info.enabled then
         ok2, err = pcall(Fog.update, info and info.world, info and MapData[info.map], pc)
@@ -351,7 +353,6 @@ local function overlayTick()
     end
     ok2, err = pcall(Overlay.update, info)
     if not ok2 then reportError("overlay failed", err) end
-    Bar.tell("F8", Overlay.isShown())
 end
 -- Writes down when this mod held the game up, so that stutter can be traced.
 local SLOW_MS = 20
@@ -382,14 +383,23 @@ if Settings.get("viewerFile") then
     end)
 end
 
-RegisterKeyBind(Key.F8, Window.requestToggle)
-RegisterKeyBind(Key.F7, function()
-    ExecuteInGameThread(function() if Settings.get("minimap") then Settings.nextZoom() end end)
-end)
+Bar.start()
+Menu.start({ mod = "Minimap", folder = modDir(), log = log,
+    onKey = function()
+        if not Window.isOpen() then return false end
+        Window.requestClose()
+        return true
+    end,
+    entries = {
+        { id = "minimap", name = "Minimap", icon = "minimap",
+            showing = function() return Settings.get("minimap") end, choose = function() Settings.toggle("minimap") end },
+        { id = "settings", name = "Minimap settings", icon = "settings", choose = Window.requestOpen },
+    } })
+Overlay.setMenuKey(Menu.key)
 
 -- These only do something while the settings window is open.
 RegisterKeyBind(Key.ESCAPE, Window.requestClose)
-local NUMBER_KEYS = { Key.ONE, Key.TWO, Key.THREE, Key.FOUR, Key.FIVE, Key.SIX, Key.SEVEN }
+local NUMBER_KEYS = { Key.ONE, Key.TWO, Key.THREE, Key.FOUR, Key.FIVE, Key.SIX, Key.SEVEN, Key.EIGHT }
 for n = 1, Window.KEY_COUNT do
     RegisterKeyBind(NUMBER_KEYS[n], function() Window.requestNumber(n) end)
 end

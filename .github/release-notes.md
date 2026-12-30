@@ -14,4 +14,4 @@ Install it on your own PC. A dedicated server needs nothing installed. The [READ
 
 ## Status
 
-Tested in single player, except for the options that slide out in the menu: those have not been tried in the game yet.
+Tested in single player, including the options that slide out in the menu.

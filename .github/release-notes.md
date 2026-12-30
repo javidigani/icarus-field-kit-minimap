@@ -8,6 +8,11 @@ By hand: install the stable [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/
 
 Install it on your own PC. A dedicated server needs nothing installed. The [README](https://github.com/javidigani/icarus-vanilla-plus-minimap#readme) has the full steps.
 
+## Changes
+
+- The minimap is back in the top left corner. It is smaller, so your level, experience and blueprint points stay visible above it.
+- New option in the settings window (F8): **Show buildings** turns the green building outlines on or off.
+
 ## Status
 
-Earlier versions were tested in single player. The new place of the minimap, left of the compass, has not been tried in the game yet.
+Earlier versions were tested in single player. The new size and place, and the new option, have not been tried in the game yet.

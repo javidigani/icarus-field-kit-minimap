@@ -249,7 +249,8 @@ local function gather()
     local okP, popup = pcall(achievementShowing, pc)
     info.popup = okP and popup or false
     if info.world then
-        local okB, b = pcall(Buildings.get, info.world, pc, info.x, info.y)
+        local okB, b = true, nil
+        if Settings.get("buildings") then okB, b = pcall(Buildings.get, info.world, pc, info.x, info.y) end
         if okB then info.buildings = b
         else logFailure("building outlines", b) end
         local okI, inf = pcall(Infra.get, info.world, pc, info.x, info.y)
@@ -388,7 +389,7 @@ end)
 
 -- These only do something while the settings window is open.
 RegisterKeyBind(Key.ESCAPE, Window.requestClose)
-local NUMBER_KEYS = { Key.ONE, Key.TWO, Key.THREE, Key.FOUR, Key.FIVE, Key.SIX }
+local NUMBER_KEYS = { Key.ONE, Key.TWO, Key.THREE, Key.FOUR, Key.FIVE, Key.SIX, Key.SEVEN }
 for n = 1, Window.KEY_COUNT do
     RegisterKeyBind(NUMBER_KEYS[n], function() Window.requestNumber(n) end)
 end

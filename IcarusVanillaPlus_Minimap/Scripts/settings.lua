@@ -13,12 +13,13 @@ local values = {
     minimap = true,
     playerNames = false,
     animalNames = false,
+    buildings = true,
     infrastructure = true,
     compass = true,
     zoom = 600,
     viewerFile = true,        -- write position.json for the browser viewer; only in the file
 }
-local ORDER = { "minimap", "playerNames", "animalNames", "infrastructure", "compass", "zoom", "viewerFile" }
+local ORDER = { "minimap", "playerNames", "animalNames", "buildings", "infrastructure", "compass", "zoom", "viewerFile" }
 
 local path = nil
 

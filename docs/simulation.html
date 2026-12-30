@@ -20,7 +20,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn{min-height:42px;padding:6px 14px;background:#2b3026e6;border:1px solid #98a67e;color:#dfe8bd;font-size:16px;font-weight:400;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .btn:hover:not(:disabled){background:#4a5340}kbd{font:600 15px Oxanium,sans-serif;background:#d3e3a9;color:#14160f;border-radius:2px;padding:3px 7px;letter-spacing:0}.btn:disabled{opacity:.45;cursor:default}
-.btn.go{background:#3d2c0cf0;border-color:#d0901f;color:var(--amber)}.btn.go:hover:not(:disabled){background:#5b4212}.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}
+.btn.go{background:#3d2c0cf0;border-color:#d0901f;color:var(--amber)}.btn.go:hover:not(:disabled){background:#5b4212}.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}.btn[aria-pressed=true]:hover:not(:disabled){background:#ffd069}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar{background:var(--amber);color:#14120e;font-weight:600;padding:5px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .panel{background:#161613e6;border:1px solid #5d6350}
@@ -35,8 +35,10 @@ input[type=text],textarea{background:var(--row);border:1px solid var(--line);pad
 #stage{position:relative;overflow:hidden;background:#34381c;border:1px solid #0c0d10;touch-action:manipulation}
 #stage canvas{position:absolute}
 #view{inset:0;width:100%;height:100%}
-#mini{left:10px;top:10px;height:min(62%,320px);width:auto;aspect-ratio:1;border:6px solid #15181ccc;outline:1px solid #5d6350}
-#set{border:1px solid #5d6350;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:100%;overflow:auto;width:min(94%,520px);background:#141414f0;font-size:17px}
+#mini{left:12px;top:72px;height:min(calc(100% - 134px),270px);width:auto;aspect-ratio:1;border:5px solid #15181ccc;outline:1px solid #5d6350}
+#lvl{position:absolute;left:12px;top:8px;width:210px;color:#dbe6b4;font:400 13px/1 Oxanium,sans-serif;text-shadow:1px 1px 1px #000b;pointer-events:none}
+#lvl div{display:flex;justify-content:space-between;align-items:baseline}#lvl big{font-size:21px;color:var(--amber);margin-left:7px}#lvl i{display:block;height:9px;margin-top:2px;border:1px solid #dbe6b4;border-bottom:0;padding:3px 3px 0}#lvl i::before{content:"";display:block;height:6px;background:linear-gradient(90deg,#dbe6b4 38%,#14120ecc 0)}#lvl p{margin:9px 0 0 6px;color:#5cb0ff;font-weight:600}
+#set{border:1px solid #5d6350;position:absolute;right:12px;top:50%;transform:translateY(-50%);max-height:100%;overflow:auto;width:490px;background:#141414f0;font-size:17px}
 #set .bar{padding:8px 14px}#set .bar span+span{font-size:14px}
 #set .list{padding:10px 12px;display:grid;gap:4px}
 #set button{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:5px 12px;background:var(--row);border:0;text-align:left;color:var(--mute)}
@@ -44,16 +46,17 @@ input[type=text],textarea{background:var(--row);border:1px solid var(--line);pad
 #set button[aria-pressed=true]{color:var(--ink)}#set button:disabled{color:#5c5c54;cursor:default}
 #set i{width:20px;height:20px;border:2px solid #96967f;background:#14120e;padding:3px;flex:none}
 #set button[aria-pressed=true] i::before{content:"";display:block;height:100%;background:var(--amber)}#set button:disabled i{border-color:#5c5c54}#set button:disabled[aria-pressed=true] i::before{background:#5c5c54}
-#set span.t{flex:1}#set .z{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:12px}#set .z button{width:auto;flex:none;gap:8px}#set .z .t{min-width:110px}
+#set span.t{flex:1}#set .z{display:flex;align-items:center;gap:5px;padding:0 12px}#set .z .t{white-space:nowrap}#set .z button{width:auto;flex:none;gap:6px;padding-inline:7px;font-size:15px}
 #set p{margin:4px 12px 0;font-size:14px;color:var(--mute)}
 #menu{position:absolute;inset:0;background:#0009;display:grid;place-items:center;font:600 26px Oxanium,sans-serif}
 .under{position:absolute;left:10px;right:10px;bottom:10px;justify-content:space-between}
 .walk .btn{user-select:none;-webkit-user-select:none;touch-action:none}
-@media(max-width:700px){#stage{flex:none;height:500px}#mini{height:auto;width:46%}}
-@media(max-height:520px){#set{font-size:15px}#set button{min-height:30px;padding:3px 10px}#set .list{gap:3px;padding:8px}#set p{display:none}}
+@media(max-width:700px){#set .z{flex-wrap:wrap}#set{right:3%;top:8px;transform:none;width:94%!important}#set{font-size:15px}#set button{min-height:32px;padding:3px 10px}#set p{display:none}#stage{flex:none;height:500px}#mini{height:auto;width:44%}}
+@media(max-height:640px) and (min-width:701px){#set{top:58px;transform:none}#set .bar{padding:3px 12px!important}}
+@media(max-height:640px){#set{width:456px;font-size:15px;line-height:1.2}#set .bar{padding:5px 12px}#set button{min-height:26px;padding:1px 10px}#set i{width:18px;height:18px}#set .list{gap:2px;padding:6px 8px}#set p{display:none}}
 </style></head><body><main>
 <header><h1>Minimap</h1><p id="tip" role="status"></p></header>
-<div id="stage" tabindex="0" role="application" aria-label="Game view. W A S D or the arrow keys walk, drag to turn."><canvas id="view"></canvas><canvas id="mini"></canvas><div id="menu" hidden>Game menu</div>
+<div id="stage" tabindex="0" role="application" aria-label="Game view. W A S D or the arrow keys walk, drag to turn."><canvas id="view"></canvas><div id="lvl" aria-hidden="true"><div><span>LVL:<big>12</big></span><span>41250/52000 EXP</span></div><i></i><p>3 BLUEPRINT POINTS</p></div><canvas id="mini"></canvas><div id="menu" hidden>Game menu</div>
 <div class="tools under"><div class="tools walk"><button class="btn" data-w="left">Turn left</button><button class="btn go" data-w="up">Walk</button><button class="btn" data-w="down">Back</button><button class="btn" data-w="right">Turn right</button></div>
 <div class="tools"><button class="btn" id="f7"><kbd>F7</kbd>Zoom</button><button class="btn" id="f8"><kbd>F8</kbd>Settings</button><button class="btn" id="esc" aria-pressed="false">Game menu</button></div></div>
 <div id="set" role="dialog" aria-label="Minimap settings" hidden></div></div>
@@ -156,13 +159,13 @@ function compass(g,w,marks,cover){const y=26,mw=cover();let half=Math.min(230,w*
  requestAnimationFrame(loop);
  return api}
 const $=id=>document.getElementById(id),ZOOMS=[300,600,1200];
-const G=guide('This mod adds a small map to the corner of your screen while you play. It shows where you are, where your friends are, and how far it is to the waypoint you set.',[
+const G=guide('This mod adds a small map to the top left corner of your screen, right under your level. It shows where you are, where your friends are, and how far it is to the waypoint you set.',[
  {id:'walk',ask:'Walk with W, A, S and D or the arrow keys, and watch the map move. Drag the view to turn.',at:'[data-w=up]',got:'The map moves with you, so you are always in the middle. The blue arrow is you, the green arrow is your friend, and the small white arrows are your tamed animals.'},
  {id:'zoom',ask:'Press F7 to see a wider area.',at:'#f7'},
- {id:'set',ask:'Press F8 to choose what the map shows.',at:'#f8',got:'These are the settings. Click a row to turn it on or off. The coloured symbols on the map are your drills, generators, pumps and beacons, and a faded symbol means that machine has stopped.'}]);
+ {id:'set',ask:'Press F8 to choose what the map shows.',at:'#f8',got:'These are the settings. Click a row to turn it on or off. On the map, green lines are your buildings. The coloured symbols are your drills, generators, pumps and beacons, and a faded symbol means that machine has stopped.'}]);
 const land=terrain(1200,M,23,false),veil=fog(M,240);
 for(let a=0;a<7;a++)for(let r=0;r<=5;r++)veil.walk(BASE.x+Math.cos(a*.5-.4)*r*90,BASE.y+Math.sin(a*.5-.4)*r*90);
-const S={minimap:true,playerNames:false,animalNames:false,infrastructure:true,zoom:600,compass:true};
+const S={minimap:true,playerNames:false,animalNames:false,buildings:true,infrastructure:true,zoom:600,compass:true};
 const me={x:1500,y:1580,yaw:-48,c:'#0084fd'},friend={x:BASE.x+365,y:BASE.y+25,yaw:140,c:'#42d363',name:'Robin'},point={x:BASE.x+560,y:BASE.y-690,c:me.c,name:'You',pin:true};
 const tames=[{x:12,y:34,yaw:30,name:'Biscuit'},{x:26,y:40,yaw:200,name:'Clover'},{x:18,y:52,yaw:-70,name:'Moss'}].map(t=>({...t,x:t.x+BASE.x,y:t.y+BASE.y}));
 const walls=[[[0,0],[26,0],[26,14],[12,14],[12,22],[0,22]],[[34,4],[44,4],[44,14],[34,14]],[[4,30],[40,30],[40,58],[4,58]]].map(p=>p.map(([x,y])=>[x+BASE.x,y+BASE.y]));
@@ -175,7 +178,7 @@ const ICON={drill:'M8 2h8v5h-2l-1 13-1 2-1-2L10 7H8Z',generator:'M13 1L5 13h5l-2
 function group(items,reach){const out=[];for(const it of items){const q=out.find(v=>v.kind===it.kind&&Math.hypot(it.x-v.x0,it.y-v.y0)<reach);if(q){q.n++;q.sx+=it.x;q.sy+=it.y;q.stopped=q.stopped&&it.stopped}else out.push({kind:it.kind,x0:it.x,y0:it.y,sx:it.x,sy:it.y,n:1,stopped:it.stopped})}return out}
 function mini(){const c=$('mini');c.hidden=!S.minimap||menu;if(c.hidden)return;const [g,z]=fit(c),k=z/S.zoom,X=x=>(x-me.x)*k+z/2,Y=y=>(y-me.y)*k+z/2;
  g.fillStyle='#16181c';g.fillRect(0,0,z,z);g.imageSmoothingQuality='high';g.drawImage(land.canvas,X(0),Y(0),M*k,M*k);
- g.strokeStyle='#00ff66';g.lineWidth=Math.max(1,z*.006);g.lineJoin='round';for(const p of walls){g.beginPath();for(const [x,y] of p)g.lineTo(X(x),Y(y));g.closePath();g.stroke()}
+ g.strokeStyle='#00ff66';g.lineWidth=Math.max(1,z*.006);g.lineJoin='round';if(S.buildings)for(const p of walls){g.beginPath();for(const [x,y] of p)g.lineTo(X(x),Y(y));g.closePath();g.stroke()}
  const s=z*.075;if(S.infrastructure)for(const q of group(infra,s*.9/k)){const x=X(q.sx/q.n),y=Y(q.sy/q.n);g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.globalAlpha=q.stopped?.4:1;const p=new Path2D(ICON[q.kind]);g.strokeStyle='#000';g.lineWidth=2.5;g.stroke(p);g.fillStyle=KIND[q.kind];g.fill(p);g.restore()}
  g.drawImage(veil.canvas(),X(0),Y(0),M*k,M*k);
  // The key reminder: over the land and fog, under every marker. The mod uses 3.2% of the map size; here it is as large as fits, up to the size of the names.
@@ -187,22 +190,23 @@ function mini(){const c=$('mini');c.hidden=!S.minimap||menu;if(c.hidden)return;c
   const text=[S.playerNames?o.name:'',out?Math.round(dist(o))+' m':''].filter(Boolean).join('  ');if(text)side(text,x,y,m,o.c)}
  arrow(g,z/2,z/2,z*.1,me.yaw,me.c)}
 // ---- The settings window ----
-const ROWS=[['minimap','Minimap'],['playerNames','Player names on the minimap',1],['animalNames','Animal names on the minimap',1],['infrastructure','Drills, generators, pumps and beacons',1],['zoom','Minimap width',1],['compass','Distances on the compass']];
+const ROWS=[['minimap','Minimap'],['playerNames','Player names on the minimap',1],['animalNames','Animal names on the minimap',1],['buildings','Show buildings',1],['infrastructure','Drills, generators, pumps and beacons',1],['zoom','Minimap width',1],['compass','Distances on the compass']];
 function panel(){const at=document.activeElement?.dataset?.r;$('set').hidden=!open;$('f8').setAttribute('aria-pressed',open);if(!open)return;
- $('set').innerHTML=`<div class="bar"><span>MINIMAP SETTINGS</span><span>F8 CLOSES</span></div><div class="list">${ROWS.map(([k,t,map],i)=>{const off=map&&!S.minimap?'disabled':'';return k==='zoom'?`<div class="z"><span class="t" ${off?'style="color:#5c5c54"':''}>${t}</span>${ZOOMS.map(z=>`<button data-r="zoom${z}" ${off} aria-pressed="${S.zoom===z}"><i></i>${z} m</button>`).join('')}<span style="margin-left:8px;color:var(--mute)">${i+1}</span></div>`:`<button data-r="${k}" ${off} aria-pressed="${S[k]}"><i></i><span class="t">${t}</span><span>${i+1}</span></button>`}).join('')}<p>Click a row or press its number.</p></div>`;
+ $('set').innerHTML=`<div class="bar"><span>MINIMAP SETTINGS</span><span>F8 CLOSES</span></div><div class="list">${ROWS.map(([k,t,map],i)=>{const off=map&&!S.minimap?'disabled':'';return k==='zoom'?`<div class="z"><span class="t" ${off?'style="color:#5c5c54"':''}>${t}</span>${ZOOMS.map(z=>`<button data-r="zoom${z}" ${off} aria-pressed="${S.zoom===z}"><i></i>${z} m</button>`).join('')}<span style="margin-left:2px;color:var(--mute)">${i+1}</span></div>`:`<button data-r="${k}" ${off} aria-pressed="${S[k]}"><i></i><span class="t">${t}</span><span>${i+1}</span></button>`}).join('')}<p>Click a row or press its number.</p></div>`;
  if(at)$('set').querySelector(`[data-r="${at}"]`)?.focus()}
 const zoom=()=>{if(S.minimap)S.zoom=ZOOMS[(ZOOMS.indexOf(S.zoom)+1)%3];panel();W.dirty=true;if(S.minimap)G.did('zoom',S.zoom===1200?'The map now shows an area 1200 m wide. The dark parts are land you have not explored yet, and the mod never reveals them.':`The map now shows an area ${S.zoom} m wide. A friend or waypoint outside that area stays on the edge of the map, with the distance next to it.`)};
 const settings=on=>{if(menu)return;open=on;panel();if(on)G.did('set');if(!on)$('stage').focus({preventScroll:true})};
-$('set').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r)return;if(r.startsWith('zoom'))S.zoom=+r.slice(4);else S[r]=!S[r];panel();W.dirty=true};
+const flip=r=>{S[r]=!S[r];if(r==='buildings')G.say(S[r]?'The green outlines of your buildings are back on the map.':'The green outlines of your buildings are hidden now. Everything else stays on the map.')};
+$('set').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;if(!r)return;if(r.startsWith('zoom'))S.zoom=+r.slice(4);else flip(r);panel();W.dirty=true};
 $('f7').onclick=zoom;$('f8').onclick=()=>settings(!open);
-$('esc').onclick=()=>{menu=!menu;if(menu){open=false;panel()}$('menu').hidden=!menu;G.say(menu?'The minimap hides itself while a game menu is open, so it never covers the menu.':'The game menu is closed, so the minimap is back.');$('esc').setAttribute('aria-pressed',menu);W.dirty=true};
+$('esc').onclick=()=>{menu=!menu;if(menu){open=false;panel()}$('menu').hidden=!menu;$('lvl').hidden=menu;G.say(menu?'The minimap hides itself while a game menu is open, so it never covers the menu.':'The game menu is closed, so the minimap is back.');$('esc').setAttribute('aria-pressed',menu);W.dirty=true};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='F7'){e.preventDefault();zoom()}else if(e.key==='F8'){e.preventDefault();settings(!open)}else if(e.key==='Escape'&&open)settings(false);
- else if(open&&/^[1-6]$/.test(e.key)){const [r,,map]=ROWS[e.key-1];if(map&&!S.minimap)return;if(r==='zoom')zoom();else{S[r]=!S[r];panel();W.dirty=true}}});
+ else if(open&&/^[1-7]$/.test(e.key)){const [r,,map]=ROWS[e.key-1];if(map&&!S.minimap)return;if(r==='zoom')zoom();else{flip(r);panel();W.dirty=true}}});
 let walked=0;const coat=['#c08a5a','#d9cdbd','#6e6660'],shade=['#7d5335','#8f8176','#453f3b'];
 const seen=[...tames.map((t,i)=>({x:t.x,y:t.y,view:'pic',h:2.9,foot:.93,img:picture(animal({food:99,water:99,health:99},coat[i],shade[i]),'-112 -146 184 156')})),...infra,{...friend,view:'friend'}];for(const o of seen)if(o.img)o.img.onload=()=>W.dirty=true;
 const W=world({canvas:$('view'),me,land,colors:KIND,clearY:25,huts:[{x:13,y:11,s:1.3},{x:39,y:9,s:.8}],speed:30,run:50,far:()=>S.compass,blocked:()=>open||menu,things:()=>seen,
- hud:(g,w)=>W.compass(g,w,[friend,point],()=>$('mini').hidden?0:$('mini').offsetWidth+30),
+ hud:(g,w)=>W.compass(g,w,[friend,point],()=>Math.max($('lvl').offsetWidth,$('mini').offsetWidth)+30),
  moved(d){walked+=d;if(walked>60){walked=-1e9;G.did('walk')}veil.walk(me.x,me.y)},draw(){mini()}});
 veil.walk(me.x,me.y);panel();
 }</script></body></html>

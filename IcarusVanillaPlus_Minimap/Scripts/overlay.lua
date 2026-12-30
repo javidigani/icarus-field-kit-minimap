@@ -178,8 +178,9 @@ local FOG_COLOR = { R = 0.008, G = 0.009, B = 0.011, A = 1 }
 -- Building outlines: the bright green the game uses on its own map (Medevac icon).
 local OUTLINE_COLOR = { R = 0, G = 1, B = 0.133, A = 0.95 }   -- sRGB (0, 255, 102)
 local OUTLINE_FRAC = 0.004   -- line thickness, fraction of the map size
--- The keys are bound in main.lua. The minimap is hidden with its checkbox in the settings.
-local KEYS_TEXT = "F8 settings / hide    F7 zoom"
+-- The menu shows and hides the minimap and opens its settings.
+local keysText = "F2 menu"
+function Overlay.setMenuKey(key) keysText = key .. " menu" end
 local KEYS_COLOR = { R = 0.73, G = 0.75, B = 0.52, A = 0.7 }   -- the cream of the game's panels, faint
 local TAME_COLOR = { 235, 235, 235 }  -- white, so animals never look like a player
 
@@ -368,7 +369,7 @@ local function layoutKeys(c, u, size)
         h.labelSlot:SetAlignment({ X = 0, Y = 1 })
         h.label:SetShadowColorAndOpacity({ R = 0, G = 0, B = 0, A = 0.5 })
         h.label:SetColorAndOpacity({ SpecifiedColor = KEYS_COLOR, ColorUseRule = 0 })
-        h.label:SetText(FText(KEYS_TEXT))
+        h.label:SetText(FText(keysText))
     end
     if not h.label then return end
     setLabelFont(h, size, 0.4)
@@ -420,8 +421,6 @@ local function publishView(view)
     pcall(function() ModRef:SetSharedVariable("IcarusMinimap.view", view) end)
 end
 local HIDDEN_VIEW = "0;0;0;0;0"
-
-function Overlay.isShown() return ui ~= nil and ui.visible == true end
 
 function Overlay.update(info)
     -- No local controller means the world is loading or being torn down, and a new

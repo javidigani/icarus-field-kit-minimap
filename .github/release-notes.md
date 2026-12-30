@@ -10,12 +10,8 @@ Install it on your own PC. A dedicated server needs nothing installed. The [READ
 
 ## Changes
 
-- The minimap is back in the top left corner. It is smaller, so your level, experience and blueprint points stay visible above it.
-- One key for all the mods: **F2** opens a round menu that shows and hides them. It has **Minimap** and **Minimap settings**. F7 and F8 are no longer used, and the zoom is in the settings. Update all your Vanilla+ mods together, so that none of them still listens to its old key.
-- The key can be changed for all mods at once in `IcarusVanillaPlus_menu.txt`, in the `ue4ss\Mods` folder.
-- The settings window also turns the cairns of the Cairn Atlas mod on the minimap on or off.
-- New option in the settings window: **Show buildings** turns the green building outlines on or off.
+- The F2 menu has one slice for the minimap now. Point at it, and **Show** or **Hide** and **Settings** slide out as smaller slices. A click on the big slice still shows or hides the minimap right away.
 
 ## Status
 
-Tested in single player: the menu, the settings window and **Show buildings**.
+Tested in single player, including the options that slide out in the menu.

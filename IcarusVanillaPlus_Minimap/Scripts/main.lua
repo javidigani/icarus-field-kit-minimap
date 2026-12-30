@@ -371,7 +371,7 @@ Menu.start({ mod = "Minimap", folder = modDir(), log = log,
     entries = {
         { id = "minimap", name = "Minimap", icon = "minimap",
             showing = function() return Settings.get("minimap") end, choose = function() Settings.toggle("minimap") end },
-        { id = "settings", name = "Minimap settings", icon = "settings", choose = Window.requestOpen },
+        { id = "settings", name = "Minimap settings", label = "Settings", icon = "settings", choose = Window.requestOpen },
     } })
 Overlay.setMenuKey(Menu.key)
 

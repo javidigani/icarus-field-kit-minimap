@@ -14,6 +14,7 @@ local ROWS = {
     { key = "minimap",        text = "Minimap" },
     { key = "playerNames",    text = "Player names on the minimap",           needsMap = true },
     { key = "animalNames",    text = "Animal names on the minimap",           needsMap = true },
+    { key = "buildings",      text = "Show buildings",                        needsMap = true },
     { key = "infrastructure", text = "Drills, generators, pumps and beacons", needsMap = true },
     { key = "zoom",           text = "Minimap width",                         needsMap = true },
     { key = "compass",        text = "Distances on the compass" },

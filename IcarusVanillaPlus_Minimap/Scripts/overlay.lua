@@ -7,12 +7,10 @@ local MapData = require("mapdata")
 local Overlay = { log = function(_) end }
 
 -- Layout, as fractions of the screen height, because the game's HUD scales with it. The map
--- sits between the level panel in the corner and the compass, below the line where the game
--- shows what you got experience for.
-local COMPASS_FRAC = 0.25  -- from the middle of the screen to the map: half the compass and a gap
-local LEVEL_FRAC  = 0.29   -- right end of the level panel. On narrow screens the map stops here
-local TOP_FRAC    = 0.044  -- gap from the top edge
-local SIZE_FRAC   = 0.19   -- map size, fraction of screen height
+-- is on the left, between the level panel in the corner and the title of the quest tracker.
+local LEFT_FRAC   = 0.021  -- gap from the left edge
+local TOP_FRAC    = 0.099  -- gap from the top edge: the level, experience and blueprint points
+local SIZE_FRAC   = 0.131  -- map size, fraction of screen height
 local FRAME_FRAC  = 0.02   -- frame thickness, fraction of the map size
 local MARKER_FRAC = 0.10   -- player marker size, fraction of the map size
 local LABEL_FRAC  = 0.032  -- name label text size, fraction of the map size
@@ -280,8 +278,11 @@ end
 -- frame only moves that one canvas. Lines are re-laid only when the outline or the
 -- zoom changes.
 local function updateBuildings(c, u, b, k, half, size)
-    if not b then return end
     local bl = u.bld
+    if not b then
+        if bl and not bl.hidden then bl.hidden = true; bl.layer:SetVisibility(VIS_COLLAPSED) end
+        return
+    end
     if not bl then
         local layer = StaticConstructObject(c.CanvasPanel, u.tree, newName("Buildings"))
         local slot = u.panel:AddChildToCanvas(layer)
@@ -293,6 +294,7 @@ local function updateBuildings(c, u, b, k, half, size)
         bl = { layer = layer, slot = slot, lines = {}, version = -1, k = -1 }
         u.bld = bl
     end
+    if bl.hidden then bl.hidden = false; bl.layer:SetVisibility(VIS_HIT_TEST_INVISIBLE) end
     if bl.version ~= b.version or bl.k ~= k then
         bl.version, bl.k = b.version, k
         local t = math.max(1, size * OUTLINE_FRAC)
@@ -460,8 +462,7 @@ function Overlay.update(info)
     local key = vw .. "x" .. vh
     if ui.layoutKey ~= key then
         ui.layoutKey = key
-        local left = math.floor(math.max(vh * LEVEL_FRAC, vw / 2 - vh * COMPASS_FRAC - size - 2 * frame))
-        local top = math.floor(vh * TOP_FRAC)
+        local left, top = math.floor(vh * LEFT_FRAC), math.floor(vh * TOP_FRAC)
         place(ui.frameSlot, left, top, size + 2 * frame, size + 2 * frame)
         place(ui.panelSlot, left + frame, top + frame, size, size)
         local ms = math.floor(size * MARKER_FRAC)

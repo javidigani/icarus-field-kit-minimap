@@ -2,7 +2,7 @@
 
 A minimap mod for the Steam game **Icarus** that shows your position, teammates, tames and nearby buildings on screen while you play, built as a client-side [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
-- Draws a small minimap at the top of the screen, left of the compass, using the game's own map textures (no images shipped).
+- Draws a small minimap in the top left corner of the screen, using the game's own map textures (no images shipped).
 - Shows your facing, teammates, your tames and nearby buildings, including the bridges, ramps and stairs you built.
 - Marks nearby drills, generators, pumps and beacons with small icons (optional).
 - Shows how far away your waypoint and teammates are, on the game's own compass bar (optional).
@@ -65,7 +65,7 @@ You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
 3. Copy the `IcarusVanillaPlus_Minimap` folder from this repository into
    `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_Minimap\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
-4. Start Icarus and load into a prospect. The minimap appears at the top, left of the compass.
+4. Start Icarus and load into a prospect. The minimap appears in the top left corner, under your level and experience.
 
 ### Updating
 
@@ -102,11 +102,12 @@ In the settings window, click a row or press its number:
 | 1 | Minimap | on |
 | 2 | Player names on the minimap | off |
 | 3 | Animal names on the minimap | off |
-| 4 | Drills, generators, pumps and beacons | on |
-| 5 | Minimap width: 300 m, 600 m or 1200 m | 600 m |
-| 6 | Distances on the compass | on |
+| 4 | Show buildings | on |
+| 5 | Drills, generators, pumps and beacons | on |
+| 6 | Minimap width: 300 m, 600 m or 1200 m | 600 m |
+| 7 | Distances on the compass | on |
 
-While the minimap is off, options 2 to 5 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
+While the minimap is off, options 2 to 6 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
 
 F8 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
 
@@ -160,7 +161,7 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **The fog is drawn in small steps.** Reading and drawing it takes a few milliseconds at a time, ten times a second. The image is redrawn only when you have explored something new, and at most every 5 seconds.
 - **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so the only image read from disk is the fog, when it has changed.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Turn the minimap, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
+- **Optional extras can be turned off.** Turn the minimap, the building outlines, the infrastructure icons or the compass distances off in the settings window (F8). If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
 
 ## License
 

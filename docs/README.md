@@ -4,7 +4,7 @@ Extra material for the minimap. None of it is needed to play, and the mod doesn'
 
 ## [simulation.html](simulation.html)
 
-A small landscape to walk through, with the minimap in the corner and distances on the compass. Walk with W, A, S and D or the arrow keys, drag the view to turn, change the zoom, switch each option in the settings window, or open a game menu to see the map step aside. A line at the top explains what happens and suggests what to try next.
+A small landscape to walk through, with the minimap and its faint key reminder in the corner, and distances on the compass. Walk with W, A, S and D or the arrow keys, drag the view to turn, change the zoom, switch each option in the settings window, or open a game menu to see the map step aside. A line at the top explains what happens and suggests what to try next.
 
 GitHub shows the file as code. To use it, open it on GitHub, press **Download raw file**, and open the download in a browser. It is a single file that needs no internet connection.
 

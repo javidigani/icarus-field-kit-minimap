@@ -21,7 +21,7 @@ The mod manager is the easiest way to install the Vanilla+ mods and turn them on
 
 1. Download the `IcarusVanillaPlus` zip from the manager's [releases page](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases), extract it anywhere, and open `Icarus Vanilla+ Mod Manager.exe`. Windows may warn about an unknown publisher, because the app isn't signed. To open it anyway, choose **More info**, then **Run anyway**.
 2. Confirm the Icarus folder it finds, or choose the folder yourself.
-3. Close Icarus. If the manager offers to install UE4SS, do that first. Then press **Install** for **Minimap**. Each mod has its own on/off switch.
+3. Close Icarus. If the manager offers to install UE4SS, do that first. Then turn on **Minimap** with its switch. The first time, that also installs it.
 
 If you only want this one mod, you can install it without the manager, with an AI agent or by hand:
 
@@ -132,6 +132,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | --- | --- |
 | `Scripts/main.lua` | Entry point: reads game state, key binds, viewer file |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
 | `Scripts/overlay.lua` | Builds and draws the in-game minimap widget |
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
 | `Scripts/buildings.lua` | Building outlines |
@@ -145,6 +146,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `Scripts/identity.lua` | Player and tame names and colours |
 | `viewer/` | Optional browser viewer |
 | `docs/` | Interactive simulation of the minimap, see [docs/README.md](docs/README.md) |
+| `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0.
 

@@ -159,7 +159,7 @@ function compass(g,w,marks,cover){const y=26,mw=cover();let half=Math.min(230,w*
   if(api.dirty){api.dirty=false;view();cfg.draw()}requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
  return api}
-// The F2 menu of the Vanilla+ mods, with the sizes, colours and texts of menu.lua and wheel.lua. It is drawn over
+// The F2 menu of the Field Kit mods, with the sizes, colours and texts of menu.lua and wheel.lua. It is drawn over
 // the box "host", in its middle or at --cx and --cy (in percent). list() gives the entries now: {name,pic,lit,on:()=>…} or, for a window, {name,pic,opens:true}.
 function wheel(host,list,choose,changed=()=>{}){
  document.head.appendChild(document.createElement('style')).textContent=`.wheel{position:absolute;inset:0;z-index:5;background:#0006;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default}

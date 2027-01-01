@@ -1,14 +1,14 @@
 # Runtime output written by the mod (contains player and pet names)
-IcarusVanillaPlus_Minimap/position.json
-IcarusVanillaPlus_Minimap/position.json.tmp
+IcarusFieldKit_Minimap/position.json
+IcarusFieldKit_Minimap/position.json.tmp
 # The fog of war, drawn while you play
-IcarusVanillaPlus_Minimap/fog.png
+IcarusFieldKit_Minimap/fog.png
 # Your choices in the settings window
-IcarusVanillaPlus_Minimap/settings.txt
+IcarusFieldKit_Minimap/settings.txt
 # Map images are extracted game assets; never commit them
-IcarusVanillaPlus_Minimap/viewer/maps/*.jpg
-IcarusVanillaPlus_Minimap/viewer/maps/*.png
-IcarusVanillaPlus_Minimap/viewer/maps/*.webp
+IcarusFieldKit_Minimap/viewer/maps/*.jpg
+IcarusFieldKit_Minimap/viewer/maps/*.png
+IcarusFieldKit_Minimap/viewer/maps/*.webp
 # UE4SS itself is installed separately
 dwmapi.dll
 ue4ss/

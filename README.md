@@ -11,29 +11,29 @@ A minimap mod for the Steam game **Icarus** that shows your position, teammates,
 - Hides itself while a game menu is open.
 - Optional browser viewer for a second screen.
 
-It only reads game state. It does not change any game file or save data. It writes four files of its own: `fog.png` and `position.json` in the mod's folder, and `IcarusVanillaPlus_Minimap_settings.txt` and `IcarusVanillaPlus_menu.txt` in `ue4ss\Mods`.
+It only reads game state. It does not change any game file or save data. It writes four files of its own: `fog.png` and `position.json` in the mod's folder, and `IcarusFieldKit_Minimap_settings.txt` and `IcarusFieldKit_menu.txt` in `ue4ss\Mods`.
 
-Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs these mods, keeps them up to date and turns each one on or off.
+Part of the **Icarus Field Kit**: the [Icarus Field Kit app](https://github.com/javidigani/icarus-field-kit) installs these mods, keeps them up to date and turns each one on or off.
 
-## Install with the mod manager (easiest)
+## Install with the Icarus Field Kit app (easiest)
 
-The mod manager is the easiest way to install the Vanilla+ mods and turn them on or off. It is a small Windows app, and it can install UE4SS for you too.
+The Icarus Field Kit app is the easiest way to install the Field Kit mods and turn them on or off. It is a small program for Windows, and it can install UE4SS for you too.
 
-1. Download [IcarusVanillaPlus-Setup.exe](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases/latest/download/IcarusVanillaPlus-Setup.exe) and run it. Windows may warn about an unknown publisher, because the app isn't signed. To run it anyway, choose **More info**, then **Run anyway**.
-2. Open **Icarus Vanilla+ Mod Manager** from the Start menu.
+1. Download [IcarusFieldKit-Setup.exe](https://github.com/javidigani/icarus-field-kit/releases/latest/download/IcarusFieldKit-Setup.exe) and run it. Windows may warn about an unknown publisher, because the app isn't signed. To run it anyway, choose **More info**, then **Run anyway**.
+2. Open **Icarus Field Kit** from the Start menu.
 3. Confirm the Icarus folder it finds, or choose the folder yourself.
-4. Close Icarus. If the manager offers to install UE4SS, do that first. Then turn on **Minimap** with its switch. The first time, that also installs it.
+4. Close Icarus. If the app offers to install UE4SS, do that first. Then turn on **Minimap** with its switch. The first time, that also installs it.
 
-If you'd rather not install the manager, its [releases page](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases/latest) also has a zip with the same app. Extract it into a folder of its own and open `Icarus Vanilla+ Mod Manager.exe`.
+If you'd rather not install the app, its [releases page](https://github.com/javidigani/icarus-field-kit/releases/latest) also has a zip with the same program. Extract it into a folder of its own and open `Icarus Field Kit.exe`.
 
-If you only want this one mod, you can install it without the manager, with an AI agent or by hand:
+If you only want this one mod, you can install it without the app, with an AI agent or by hand:
 
 ## Install with an AI agent
 
 If you use an AI coding agent that can work with files on your PC (for example Claude Code), paste this prompt into it:
 
 ```text
-Install the Icarus minimap mod from https://github.com/javidigani/icarus-vanilla-plus-minimap on this
+Install the Icarus minimap mod from https://github.com/javidigani/icarus-field-kit-minimap on this
 Windows PC, following the "Manual install" steps in its README.
 
 1. Find my Icarus install through Steam (check every Steam library folder listed in
@@ -43,11 +43,12 @@ Windows PC, following the "Manual install" steps in its README.
    stable UE4SS v4.0.0 zip (UE4SS_v4.0.0.zip, not the zDEV one) from
    https://github.com/UE4SS-RE/RE-UE4SS/releases and extract dwmapi.dll and the ue4ss
    folder into Win64.
-3. Copy the IcarusVanillaPlus_Minimap folder from the repository into Win64\ue4ss\Mods\, keeping
+3. Copy the IcarusFieldKit_Minimap folder from the repository into Win64\ue4ss\Mods\, keeping
    its enabled.txt file. If an older copy is there, copy over it and don't delete anything:
-   it can hold my settings and map images. Keep IcarusVanillaPlus_Minimap_settings.txt in Mods too.
-   If there is a folder called IcarusMinimapBridge, the mod's earlier name, rename it to
-   IcarusVanillaPlus_Minimap before copying, and remove its line from Mods\mods.txt if it has one.
+   it can hold my settings and map images. Keep IcarusFieldKit_Minimap_settings.txt in Mods too.
+   If there is a folder called IcarusVanillaPlus_Minimap
+   or IcarusMinimapBridge, the mod's earlier names, rename it to
+   IcarusFieldKit_Minimap before copying, and remove its line from Mods\mods.txt if it has one.
 4. Apart from replacing an older copy of this mod, only add new files. Don't change, move or delete any existing game file, and don't
    touch my save data.
 5. Before each step, tell me what you will download or copy and where, and wait for my OK.
@@ -65,27 +66,27 @@ You only copy UE4SS and this mod folder into the game's `Win64` folder by hand.
 2. Extract `dwmapi.dll` and the `ue4ss` folder into
    `<Steam library>\steamapps\common\Icarus\Icarus\Binaries\Win64`.
    These are new files; no existing game file is changed.
-3. Copy the `IcarusVanillaPlus_Minimap` folder from this repository into
-   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_Minimap\Scripts\main.lua`.
+3. Copy the `IcarusFieldKit_Minimap` folder from this repository into
+   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusFieldKit_Minimap\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus and load into a prospect. The minimap appears in the top left corner, under your level and experience.
 
 ### Updating
 
-The mod manager updates the mod for you. If you installed it without the manager:
+The app updates the mod for you. If you installed it without the app:
 
-Close Icarus and replace the mod's folder with the new one. Your choices are kept beside it, in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`.
+Close Icarus and replace the mod's folder with the new one. Your choices are kept beside it, in `ue4ss\Mods\IcarusFieldKit_Minimap_settings.txt`.
 
 Copy the new folder over the old one instead of deleting it first if you added map images in `viewer\maps`, or if the old folder still has a `settings.txt` in it. The mod moves that file out the next time the game starts.
 
-The folder was called `IcarusMinimapBridge` before. If you have that one, close Icarus, rename it to `IcarusVanillaPlus_Minimap`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for `IcarusMinimapBridge`, delete that line. Files in `ue4ss\Mods` that start with `IcarusMinimapBridge_` are renamed by the mod. If both folders are there and turned on, only the old one runs.
+The folder was called `IcarusVanillaPlus_Minimap` before, and `IcarusMinimapBridge` before that. If you have one of those, close Icarus, rename it to `IcarusFieldKit_Minimap`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for the earlier name, delete that line. The mod renames its files in `ue4ss\Mods` that start with the earlier name. If both folders are there and turned on, only the old one runs.
 
 ### Optional: second-screen browser viewer
 
-Run `IcarusVanillaPlus_Minimap\viewer\start-viewer.cmd` while in game. It starts a tiny localhost-only
+Run `IcarusFieldKit_Minimap\viewer\start-viewer.cmd` while in game. It starts a tiny localhost-only
 web server and opens http://localhost:8765/. For terrain in the viewer, put full-map images in
 `viewer\maps\` (see the note there). To stop the mod writing `position.json`, close
-the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`.
+the game and set `viewerFile=false` in `ue4ss\Mods\IcarusFieldKit_Minimap_settings.txt`.
 
 ## Controls
 
@@ -93,9 +94,9 @@ the game and set `viewerFile=false` in `ue4ss\Mods\IcarusVanillaPlus_Minimap_set
 | --- | --- |
 | F2 | Open or close the menu: **Minimap** shows or hides the minimap, and its option **Settings** opens the settings |
 
-Each Vanilla+ mod with something to show has one slice in the menu. Point at **Minimap**, and its options slide out as smaller slices: **Show** or **Hide**, and **Settings**. A click on the big slice shows or hides the minimap right away. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is your only mod with something to show, **Minimap** and **Minimap settings** are the big slices. A faint line in the minimap's lower left corner reminds you of the key.
+Each Field Kit mod with something to show has one slice in the menu. Point at **Minimap**, and its options slide out as smaller slices: **Show** or **Hide**, and **Settings**. A click on the big slice shows or hides the minimap right away. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is your only mod with something to show, **Minimap** and **Minimap settings** are the big slices. A faint line in the minimap's lower left corner reminds you of the key.
 
-The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
+The key is the same for all Field Kit mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusFieldKit_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
 To walk around with the minimap without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
 
@@ -114,7 +115,7 @@ In the settings window, click a row or press its number:
 
 While the minimap is off, options 2 to 6 stay visible but are disabled. They keep your choices. The compass distances work without the minimap. They are shown for your waypoint and your teammates only, not for the other markers on the compass.
 
-The zoom is number 6. F2 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusVanillaPlus_Minimap_settings.txt`. Delete that file to go back to the defaults.
+The zoom is number 6. F2 closes the window. Esc closes it too, but may also open the game's own menu. Your choices are kept in `ue4ss\Mods\IcarusFieldKit_Minimap_settings.txt`. Delete that file to go back to the defaults.
 
 If you used the separate `IcarusCompassDistances` mod before, remove it. This mod now does the same, and with both you get every distance twice.
 
@@ -126,22 +127,22 @@ If the mod can't read what you have explored, the terrain stays dark. The browse
 
 ## Uninstall
 
-Delete the `IcarusVanillaPlus_Minimap` folder, and `IcarusVanillaPlus_Minimap_settings.txt` beside it. If you remove all Vanilla+ mods, delete `IcarusVanillaPlus_menu.txt` there too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusFieldKit_Minimap` folder, and `IcarusFieldKit_Minimap_settings.txt` beside it. If you remove all Field Kit mods, delete `IcarusFieldKit_menu.txt` and, if it is there, `IcarusVanillaPlus_menu.txt` too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
-Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_Minimap]`.
+Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusFieldKit_Minimap]`.
 
 ## Files
 
 | Path | What it does |
 | --- | --- |
 | `Scripts/main.lua` | Entry point: reads game state, key binds, viewer file |
-| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
-| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar that this mod is running |
-| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Vanilla+ mod that has something to show |
+| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under an earlier name is still turned on |
+| `Scripts/bar.lua` | Tells the optional Icarus Field Kit icon bar that this mod is running |
+| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Field Kit mod that has something to show |
 | `menu/` | The pictures of the menu |
-| `IcarusVanillaPlus_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
+| `IcarusFieldKit_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
 | `Scripts/overlay.lua` | Builds and draws the in-game minimap widget |
 | `Scripts/mapdata.lua` | Map bounds and texture paths per map |
 | `Scripts/tracker.lua`, `Scripts/buildings.lua` | Building outlines |
@@ -172,7 +173,7 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **Light per-frame work.** Each frame it reads your position and moves a few widgets. The map uses the game's own textures, which are already loaded, so the only image read from disk is the fog, when it has changed.
 - **The menu costs almost nothing while it is closed.** Each frame it only looks whether you pressed the key or chose something. Its pictures are loaded when you first open it in a world.
 - **Read-only.** It never changes game state or save data.
-- **Optional extras can be turned off.** Turn the minimap, the building outlines, the infrastructure icons or the compass distances off in the settings window. If you don't use the browser viewer, set `viewerFile=false` in `IcarusVanillaPlus_Minimap_settings.txt` to stop the small file it writes 5 times a second.
+- **Optional extras can be turned off.** Turn the minimap, the building outlines, the infrastructure icons or the compass distances off in the settings window. If you don't use the browser viewer, set `viewerFile=false` in `IcarusFieldKit_Minimap_settings.txt` to stop the small file it writes 5 times a second.
 
 ## License
 

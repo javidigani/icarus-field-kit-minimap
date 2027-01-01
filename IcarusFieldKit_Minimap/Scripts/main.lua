@@ -1,4 +1,4 @@
--- IcarusVanillaPlus_Minimap
+-- IcarusFieldKit_Minimap
 -- * Draws a minimap at the top of the game screen (overlay.lua).
 -- * Also writes your position to position.json for the optional browser viewer.
 -- * Shows distances on the game's compass (compass.lua).
@@ -7,7 +7,7 @@
 
 local Renamed = require("renamed")
 if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
-    print("[IcarusVanillaPlus_Minimap] " .. Renamed.MESSAGE .. "\n")
+    print("[IcarusFieldKit_Minimap] " .. Renamed.MESSAGE .. "\n")
     return
 end
 
@@ -33,7 +33,7 @@ local TMP = OUT .. ".tmp"
 local seq = 0
 local lastError = nil
 
-local function log(msg) print("[IcarusVanillaPlus_Minimap] " .. msg .. "\n") end
+local function log(msg) print("[IcarusFieldKit_Minimap] " .. msg .. "\n") end
 Overlay.log = log
 Identity.log = log
 Settings.log = log

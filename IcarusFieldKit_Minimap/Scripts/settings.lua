@@ -1,5 +1,5 @@
 -- The options in the settings window, and the file that remembers them between games: one
--- "name=value" per line in IcarusVanillaPlus_Minimap_settings.txt in ue4ss\Mods (keep.lua).
+-- "name=value" per line in IcarusFieldKit_Minimap_settings.txt in ue4ss\Mods (keep.lua).
 -- Deleting it brings the defaults back.
 
 local Keep = require("keep")
